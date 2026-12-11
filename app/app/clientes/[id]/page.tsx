@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabaseServidor } from '@/lib/supabase/server'
-import { STATUS, FORMATOS, dataCurta, formatoNome, iniciais, prioridadeInfo, type Demanda, type Perfil } from '@/lib/tipos'
+import { STATUS, FORMATOS, dataCurta, formatoNome, formatoOpcao, iniciais, prioridadeInfo, type Demanda, type Perfil } from '@/lib/tipos'
 import { criarDemanda } from '../../actions'
 import CopiarLink from '@/components/CopiarLink'
 
@@ -37,7 +37,7 @@ export default async function OperacaoCliente({ params }: { params: Promise<{ id
           <input type="hidden" name="cliente_id" value={cliente.id} />
           <label>Título<input name="titulo" required /></label>
           <label>Formato
-            <select name="formato">{FORMATOS.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}</select>
+            <select name="formato">{FORMATOS.map((f) => <option key={f.id} value={f.id}>{formatoOpcao(f)}</option>)}</select>
           </label>
           <label>Responsável
             <select name="responsavel_id"><option value="">Ninguém</option>{(equipe ?? []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>

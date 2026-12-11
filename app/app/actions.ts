@@ -126,3 +126,14 @@ export async function sair() {
 export async function mudarStatusForm(form: FormData) {
   await mudarStatus(texto(form, 'id'), texto(form, 'status') as Status)
 }
+
+// Capa própria do conteúdo: fica separada do vídeo e não substitui o material.
+export async function definirCapa(demanda_id: string, caminho: string) {
+  const { supabase, perfil } = await equipe()
+  const { error } = await supabase.from('demandas').update({ capa_caminho: caminho }).eq('id', demanda_id)
+  if (error) throw new Error(error.message)
+  await supabase.from('comentarios').insert({
+    demanda_id, autor: 'sistema', autor_nome: 'Sistema', texto: `${perfil.nome} enviou a capa.`, interno: true,
+  })
+  revalidatePath(`/app/demandas/${demanda_id}`)
+}

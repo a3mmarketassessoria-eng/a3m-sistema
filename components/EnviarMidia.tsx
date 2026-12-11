@@ -4,10 +4,12 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import * as tus from 'tus-js-client'
 import { supabaseNavegador } from '@/lib/supabase/browser'
-import { registrarMidias } from '@/app/app/actions'
+import { definirCapa, registrarMidias } from '@/app/app/actions'
 import { capaDoVideo } from '@/lib/capa'
 
-type Props = { demandaId: string; clienteId: string }
+// modo 'material': vídeo ou imagens que a cliente vai aprovar (cada envio vira uma versão)
+// modo 'capa': só a capa do conteúdo, separada do material
+type Props = { demandaId: string; clienteId: string; modo?: 'material' | 'capa'; rotulo?: string }
 
 type Preparado = { arquivo: File; tipo: 'video' | 'imagem'; capa: Blob | null; capaUrl: string | null; aviso: string | null }
 
@@ -35,7 +37,8 @@ function enviar(arquivo: Blob, caminho: string, tipo: string, token: string, aoP
   })
 }
 
-export default function EnviarMidia({ demandaId, clienteId }: Props) {
+export default function EnviarMidia({ demandaId, clienteId, modo = 'material', rotulo }: Props) {
+  const ehCapa = modo === 'capa'
   const router = useRouter()
   const entrada = useRef<HTMLInputElement>(null)
   const [itens, setItens] = useState<Preparado[]>([])
@@ -48,8 +51,12 @@ export default function EnviarMidia({ demandaId, clienteId }: Props) {
     setErro('')
     setPreparando(true)
     const novos: Preparado[] = []
-    for (const arquivo of Array.from(lista)) {
+    for (const arquivo of Array.from(lista).slice(0, ehCapa ? 1 : 20)) {
       const tipo = arquivo.type.startsWith('video/') ? 'video' : 'imagem'
+      if (ehCapa && tipo !== 'imagem') {
+        setErro('A capa precisa ser uma imagem (JPG ou PNG).')
+        continue
+      }
       if (tipo === 'video') {
         const { capa, aviso } = await capaDoVideo(arquivo)
         novos.push({ arquivo, tipo, capa, capaUrl: capa ? URL.createObjectURL(capa) : null, aviso })
@@ -59,11 +66,6 @@ export default function EnviarMidia({ demandaId, clienteId }: Props) {
     }
     setItens(novos)
     setPreparando(false)
-  }
-
-  async function trocarCapa(i: number, arquivo: File | undefined) {
-    if (!arquivo) return
-    setItens((atual) => atual.map((it, k) => (k === i ? { ...it, capa: arquivo, capaUrl: URL.createObjectURL(arquivo), aviso: null } : it)))
   }
 
   async function subir() {
@@ -78,6 +80,17 @@ export default function EnviarMidia({ demandaId, clienteId }: Props) {
     setProgresso(0)
     const registro: Parameters<typeof registrarMidias>[1] = []
     try {
+      if (ehCapa) {
+        const it = itens[0]!
+        const ext = (it.arquivo.name.split('.').pop() || 'jpg').toLowerCase()
+        const caminho = `${clienteId}/${demandaId}/capa-${Date.now()}.${ext}`
+        await enviar(it.arquivo, caminho, it.arquivo.type || 'image/jpeg', token, (n) => setProgresso(Math.round((n / total) * 100)))
+        await definirCapa(demandaId, caminho)
+        setItens([])
+        setProgresso(null)
+        router.refresh()
+        return
+      }
       for (const [i, it] of itens.entries()) {
         const base = `${clienteId}/${demandaId}/${Date.now()}-${i}`
         const ext = (it.arquivo.name.split('.').pop() || (it.tipo === 'video' ? 'mp4' : 'jpg')).toLowerCase()
@@ -109,14 +122,14 @@ export default function EnviarMidia({ demandaId, clienteId }: Props) {
       <input
         ref={entrada}
         type="file"
-        accept="video/*,image/*"
-        multiple
+        accept={ehCapa ? 'image/*' : 'video/*,image/*'}
+        multiple={!ehCapa}
         hidden
         onChange={(e) => escolher(e.target.files)}
       />
       {itens.length === 0 && (
         <button type="button" className="enviar-area" onClick={() => entrada.current?.click()} disabled={preparando}>
-          {preparando ? 'Preparando a capa...' : 'Subir material editado (vídeo ou imagens do carrossel)'}
+          {preparando ? 'Preparando...' : rotulo ?? (ehCapa ? 'Subir capa' : 'Subir material editado (vídeo ou imagens)')}
         </button>
       )}
       {itens.length > 0 && (
@@ -128,12 +141,7 @@ export default function EnviarMidia({ demandaId, clienteId }: Props) {
                 <strong>{it.arquivo.name}</strong>
                 <span>{(it.arquivo.size / 1024 / 1024).toFixed(1)} MB · {it.tipo === 'video' ? 'vídeo' : 'imagem'}</span>
                 {it.aviso && <span className="aviso">{it.aviso}</span>}
-                {it.tipo === 'video' && (
-                  <label className="link-discreto">
-                    Trocar capa
-                    <input type="file" accept="image/*" hidden onChange={(e) => trocarCapa(i, e.target.files?.[0])} />
-                  </label>
-                )}
+
               </div>
             </div>
           ))}

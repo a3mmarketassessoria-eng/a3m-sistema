@@ -44,6 +44,7 @@ export type Demanda = {
   roteiro: string
   referencia: string
   tags: string[]
+  capa_caminho: string | null
   visivel_cliente: boolean
   criado_em: string
   atualizado_em: string
@@ -85,15 +86,16 @@ export const STATUS: { id: Status; nome: string; cor: string; texto: string }[] 
 ]
 export const statusInfo = (s: Status) => STATUS.find((x) => x.id === s)!
 
-export const FORMATOS: { id: Formato; nome: string }[] = [
+// "arte" saiu: thumb de YouTube, banner de site ou de página entram em "Outro".
+export const FORMATOS: { id: Formato; nome: string; dica?: string }[] = [
   { id: 'reels', nome: 'Reels' },
   { id: 'carrossel', nome: 'Carrossel' },
-  { id: 'post', nome: 'Post' },
+  { id: 'post', nome: 'Post estático' },
   { id: 'stories', nome: 'Stories' },
-  { id: 'arte', nome: 'Arte' },
-  { id: 'outro', nome: 'Outro' },
+  { id: 'outro', nome: 'Outro', dica: 'thumb de YouTube, banner de site, capa de página' },
 ]
-export const formatoNome = (f: Formato) => FORMATOS.find((x) => x.id === f)?.nome ?? f
+export const formatoNome = (f: Formato) => (f === 'arte' ? 'Outro' : FORMATOS.find((x) => x.id === f)?.nome ?? f)
+export const formatoOpcao = (f: (typeof FORMATOS)[number]) => (f.dica ? `${f.nome} (${f.dica})` : f.nome)
 
 export const PRIORIDADES: { id: Prioridade; nome: string; cor: string }[] = [
   { id: 'alta', nome: 'Alta', cor: '#B4471F' },

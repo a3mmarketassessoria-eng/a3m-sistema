@@ -48,6 +48,8 @@ export async function painelCliente(cliente: Cliente) {
     ? await db.from('midias').select('*').in('demanda_id', aprovar.map((d) => d.id)).eq('atual', true).order('ordem')
     : { data: [] }
   const capaDe = new Map<string, string | null>()
+  // Capa própria da demanda vem primeiro; sem ela, usa a capa tirada do vídeo ou a primeira imagem.
+  for (const d of aprovar) if (d.capa_caminho) capaDe.set(d.id, d.capa_caminho)
   for (const m of (midias ?? []) as Midia[]) {
     if (!capaDe.has(m.demanda_id)) capaDe.set(m.demanda_id, m.tipo === 'video' ? m.capa_caminho : m.caminho)
   }
@@ -69,9 +71,10 @@ export async function demandaDaCliente(cliente: Cliente, id: string) {
     db.from('comentarios').select('*').eq('demanda_id', id).eq('interno', false).order('criado_em'),
   ])
   const lista = (midias ?? []) as Midia[]
-  const urls = await assinar(lista.flatMap((m) => [m.caminho, m.capa_caminho]))
+  const urls = await assinar([...lista.flatMap((m) => [m.caminho, m.capa_caminho]), d.capa_caminho])
   return {
     demanda: d,
+    capa: d.capa_caminho ? urls.get(d.capa_caminho) ?? null : null,
     midias: lista.map((m) => ({ id: m.id, tipo: m.tipo, url: urls.get(m.caminho) ?? null, capa: m.capa_caminho ? urls.get(m.capa_caminho) ?? null : null })),
     conversa: (conversa ?? []) as Comentario[],
   }

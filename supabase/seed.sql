@@ -2,7 +2,7 @@
 -- Paleta da Isabelle é provisória até chegar o brand kit dela.
 with c as (
   insert into clientes (nome, cor_fundo, cor_texto, cor_destaque, fase_trilha)
-  values ('Isabelle Venite', '#F7F1EB', '#3A2A23', '#A65F44', 'Presença')
+  values ('Isabelle Venite', '#F3F4EE', '#0A2516', '#617157', 'Presença')
   returning id
 ), t as (
   insert into tarefas_cliente (cliente_id, titulo, prazo, origem)

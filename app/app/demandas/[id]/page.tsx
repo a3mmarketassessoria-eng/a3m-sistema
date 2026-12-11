@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabaseServidor } from '@/lib/supabase/server'
-import { FORMATOS, PRIORIDADES, STATUS, dataComDia, quando, statusInfo, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
-import { comentar, mudarStatusForm, salvarDemanda } from '../../actions'
+import { FORMATOS, PRIORIDADES, dataComDia, formatoOpcao, quando, statusInfo, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
+import { comentar, salvarDemanda } from '../../actions'
 import EnviarMidia from '@/components/EnviarMidia'
+import StatusEtapa from '@/components/StatusEtapa'
+import BotaoSalvar from '@/components/BotaoSalvar'
 
 export default async function DemandaAberta({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -17,11 +19,14 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
     supabase.from('comentarios').select('*').eq('demanda_id', id).order('criado_em', { ascending: false }),
   ])
   const lista = (midias ?? []) as Midia[]
-  const caminhos = lista.flatMap((m) => [m.caminho, m.capa_caminho].filter(Boolean) as string[])
+  const caminhos = [...lista.flatMap((m) => [m.caminho, m.capa_caminho]), d.capa_caminho].filter(Boolean) as string[]
   const { data: assinadas } = caminhos.length
     ? await supabase.storage.from('midia').createSignedUrls(caminhos, 3600)
     : { data: [] }
   const url = (c: string | null) => (c ? assinadas?.find((a) => a.path === c)?.signedUrl ?? null : null)
+  const video = lista.length === 1 && lista[0]!.tipo === 'video' ? lista[0]! : null
+  const capaAuto = video?.capa_caminho ?? null
+  const capaUrl = url(d.capa_caminho ?? capaAuto)
   const st = statusInfo(d.status)
   const responsavel = equipe?.find((p) => p.id === d.responsavel_id)?.nome
 
@@ -41,38 +46,37 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
           <div className="destaques">
             <div className="destaque-escuro"><span>Entrega</span><strong>{dataComDia(d.entrega)}</strong></div>
             <div className="destaque"><span>Responsável</span><strong>{responsavel ?? 'Ninguém'}</strong></div>
-            <form action={mudarStatusForm} className="destaque">
-              <input type="hidden" name="id" value={d.id} />
-              <label htmlFor="status">Etapa</label>
-              <div className="linha-acao">
-                <select id="status" name="status" defaultValue={d.status}>
-                  {STATUS.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
-                </select>
-                <button className="btn btn-p">Mudar</button>
-              </div>
-            </form>
+            <StatusEtapa id={d.id} atual={d.status} />
           </div>
 
           <section className="bloco">
             <h2>Material para a cliente</h2>
-            {lista.length > 0 && (
-              <div className="galeria">
-                {lista.map((m) =>
-                  m.tipo === 'video' ? (
-                    <video key={m.id} src={url(m.caminho) ?? undefined} poster={url(m.capa_caminho) ?? undefined} controls playsInline preload="none" className="galeria-item" />
-                  ) : (
-                    <img key={m.id} src={url(m.caminho) ?? undefined} alt="" className="galeria-item" />
-                  ),
-                )}
+            <div className="material">
+              <div className="material-coluna">
+                <span className="material-rotulo">Capa{!d.capa_caminho && capaAuto ? ' · tirada do vídeo' : ''}</span>
+                {capaUrl ? <img src={capaUrl} alt="Capa" className="material-capa" /> : <div className="material-vazio">Sem capa ainda</div>}
+                <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} modo="capa" rotulo={d.capa_caminho ? 'Trocar capa' : 'Subir capa'} />
               </div>
-            )}
-            <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} />
+              <div className="material-coluna">
+                <span className="material-rotulo">{video ? 'Vídeo' : lista.length > 1 ? `Imagens (${lista.length})` : 'Material'}{lista[0] ? ` · versão ${lista[0].versao}` : ''}</span>
+                {video ? (
+                  <video src={url(video.caminho) ?? undefined} poster={capaUrl ?? undefined} controls playsInline preload="metadata" className="material-capa" />
+                ) : lista.length > 0 ? (
+                  <div className="galeria">
+                    {lista.map((m) => <img key={m.id} src={url(m.caminho) ?? undefined} alt="" className="galeria-item" />)}
+                  </div>
+                ) : (
+                  <div className="material-vazio">Nenhum material ainda</div>
+                )}
+                <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} rotulo={lista.length ? 'Enviar nova versão' : 'Subir vídeo ou imagens'} />
+              </div>
+            </div>
           </section>
 
           <form action={salvarDemanda} className="form-card">
             <input type="hidden" name="id" value={d.id} />
             <label className="largo">Título<input name="titulo" defaultValue={d.titulo} required /></label>
-            <label>Formato<select name="formato" defaultValue={d.formato}>{FORMATOS.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}</select></label>
+            <label>Formato<select name="formato" defaultValue={d.formato === 'arte' ? 'outro' : d.formato}>{FORMATOS.map((f) => <option key={f.id} value={f.id}>{formatoOpcao(f)}</option>)}</select></label>
             <label>Prioridade<select name="prioridade" defaultValue={d.prioridade}>{PRIORIDADES.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
             <label>Responsável<select name="responsavel_id" defaultValue={d.responsavel_id ?? ''}><option value="">Ninguém</option>{(equipe ?? []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
             <label>Entrega<input type="date" name="entrega" defaultValue={d.entrega ?? ''} /></label>
@@ -85,7 +89,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             <label className="largo">Legenda (a cliente vê na aprovação)<textarea name="legenda" rows={4} defaultValue={d.legenda} /></label>
             <label className="check"><input type="checkbox" name="alteracao" defaultChecked={d.tags.includes('alteracao')} /> Tag Alteração</label>
             <label className="check"><input type="checkbox" name="visivel_cliente" defaultChecked={d.visivel_cliente} /> Aparece no link da cliente</label>
-            <div className="largo acoes-fim"><button className="btn btn-escuro">Salvar</button></div>
+            <div className="largo acoes-fim"><BotaoSalvar /></div>
           </form>
           <p className="nota">No link da cliente aparecem só o título, a etapa, a capa, o vídeo ou as imagens, a legenda e a conversa que não for interna.</p>
         </article>
@@ -96,7 +100,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             <input type="hidden" name="demanda_id" value={d.id} />
             <textarea name="texto" rows={2} placeholder="Escreva um comentário" aria-label="Comentário" required />
             <label className="check"><input type="checkbox" name="para_cliente" /> Responder à cliente (aparece no link)</label>
-            <button className="btn btn-p btn-escuro">Comentar</button>
+            <BotaoSalvar texto="Comentar" />
           </form>
           {((conversa ?? []) as Comentario[]).map((c) => (
             <div key={c.id} className={`evento evento-${c.autor}${c.interno ? ' interno' : ''}`}>

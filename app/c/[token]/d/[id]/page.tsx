@@ -11,7 +11,7 @@ export default async function AprovarConteudo({ params }: { params: Promise<{ to
   if (!cliente) notFound()
   const dados = await demandaDaCliente(cliente, id)
   if (!dados) notFound()
-  const { demanda: d, midias, conversa } = dados
+  const { demanda: d, midias, conversa, capa } = dados
   const paraAprovar = d.status === 'para_aprovacao'
 
   return (
@@ -28,7 +28,24 @@ export default async function AprovarConteudo({ params }: { params: Promise<{ to
 
       <div className="c-corpo">
         <h1 className="c-titulo">{d.titulo}</h1>
-        {midias.length > 0 ? <MidiaCliente midias={midias} /> : <div className="c-sem-midia">O material ainda está em produção.</div>}
+        {capa && midias.length > 0 ? (
+          <div className="c-lado-a-lado">
+            <figure>
+              <figcaption className="c-rotulo">CAPA</figcaption>
+              <img src={capa} alt="Capa do conteúdo" className="c-capa-grande" />
+            </figure>
+            <figure>
+              <figcaption className="c-rotulo">{midias[0]!.tipo === 'video' ? 'VÍDEO' : 'IMAGENS'}</figcaption>
+              <MidiaCliente midias={midias} compacto />
+            </figure>
+          </div>
+        ) : midias.length > 0 ? (
+          <MidiaCliente midias={midias} />
+        ) : capa ? (
+          <img src={capa} alt="Capa do conteúdo" className="c-capa-grande" />
+        ) : (
+          <div className="c-sem-midia">O material ainda está em produção.</div>
+        )}
 
         {d.legenda && (
           <section className="c-bloco">

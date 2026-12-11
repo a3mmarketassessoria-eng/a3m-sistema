@@ -113,19 +113,19 @@ label.check input { width: auto; }
 .c-pagina { max-width: 520px; margin: 0 auto; padding-bottom: 40px; }
 .c-topo { background: var(--c-texto); color: var(--c-fundo); padding: 28px 22px 30px; }
 .c-topo-linha { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 1.6px; font-weight: 600; opacity: 0.8; }
-.c-topo h1 { margin: 18px 0 0; font: 500 40px/1 'Cormorant Garamond', serif; }
+.c-topo h1 { margin: 18px 0 0; font: 400 36px/1.05 'Adamina', serif; }
 .c-corpo { padding: 20px 18px 0; display: flex; flex-direction: column; gap: 18px; }
 .c-bloco { background: #FFFFFF; border-radius: 16px; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; }
 .c-bloco-destaque { border: 1.5px solid var(--c-destaque); }
 .c-secao { display: flex; flex-direction: column; gap: 10px; }
-.c-pagina h2, .c-titulo { margin: 0; font: 600 24px/1.15 'Cormorant Garamond', serif; }
-.c-titulo { font-size: 30px; }
+.c-pagina h2, .c-titulo { margin: 0; font: 400 21px/1.2 'Adamina', serif; }
+.c-titulo { font-size: 26px; }
 .c-painel-topo { display: flex; align-items: baseline; justify-content: space-between; }
-.c-numero { font: 600 40px/1 'Cormorant Garamond', serif; }
+.c-numero { font: 400 36px/1 'Adamina', serif; }
 .c-barra { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; }
 .c-etapas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .c-etapa { display: flex; align-items: center; gap: 10px; background: var(--c-fundo); border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 600; line-height: 1.3; }
-.c-etapa-n { font: 600 30px/1 'Cormorant Garamond', serif; }
+.c-etapa-n { font: 400 26px/1 'Adamina', serif; }
 .c-rotulo { font-size: 11px; font-weight: 700; letter-spacing: 1px; opacity: 0.75; }
 .c-sub { font-size: 12px; opacity: 0.75; }
 .c-tarefa { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--c-texto) 10%, white); }
@@ -181,3 +181,16 @@ label.check input { width: auto; }
 .c-resultado { border-radius: 14px; padding: 16px; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px; }
 .c-resultado.aprovado { background: #5F6E52; }
 .c-resultado.enviado { background: var(--c-destaque); }
+
+/* ------------------------------------------------------------ capa e material lado a lado */
+.material { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start; }
+.material-coluna { display: flex; flex-direction: column; gap: 10px; }
+.material-rotulo { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5A6352; }
+.material-capa { width: 100%; max-width: 300px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: #0D0E10; }
+.material-vazio { width: 100%; max-width: 300px; aspect-ratio: 9 / 16; border-radius: 12px; border: 1.5px dashed #D5D9CC; display: grid; place-items: center; font-size: 13px; color: #5A6352; }
+
+.c-lado-a-lado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.c-lado-a-lado figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.c-capa-grande { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 14px; background: #000000; }
+.c-video-compacto { aspect-ratio: 9 / 16; object-fit: cover; border-radius: 14px; }
+.c-lado-a-lado .c-carrossel-trilho > * { aspect-ratio: 9 / 16; object-fit: cover; }

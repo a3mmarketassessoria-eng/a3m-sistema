@@ -5,14 +5,14 @@ type M = { id: string; tipo: 'video' | 'imagem'; url: string | null; capa: strin
 
 // Vídeo: player nativo do celular (toca em tela cheia no iPhone e no Android).
 // Imagens: carrossel que desliza com o dedo, como no Instagram.
-export default function MidiaCliente({ midias }: { midias: M[] }) {
+export default function MidiaCliente({ midias, compacto = false }: { midias: M[]; compacto?: boolean }) {
   const trilho = useRef<HTMLDivElement>(null)
   const [atual, setAtual] = useState(0)
 
   if (midias.length === 1 && midias[0]!.tipo === 'video') {
     const v = midias[0]!
     return (
-      <video className="c-video" src={v.url ?? undefined} poster={v.capa ?? undefined} controls playsInline preload="metadata">
+      <video className={compacto ? 'c-video c-video-compacto' : 'c-video'} src={v.url ?? undefined} poster={v.capa ?? undefined} controls playsInline preload="metadata">
         Seu navegador não conseguiu abrir o vídeo.
       </video>
     )
