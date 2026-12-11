@@ -3,6 +3,13 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 // Renova a sessão da equipe e protege /app. O link da cliente (/c/...) não passa por aqui.
 export async function proxy(request: NextRequest) {
+  const faltando = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'].filter((k) => !process.env[k])
+  if (faltando.length) {
+    return new NextResponse(
+      `Configuração pendente na Vercel: cadastre ${faltando.join(', ')} em Settings > Environment Variables e faça Redeploy.`,
+      { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } },
+    )
+  }
   let resposta = NextResponse.next({ request })
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
