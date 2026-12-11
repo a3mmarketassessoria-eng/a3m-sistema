@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { supabaseServidor } from '@/lib/supabase/server'
 import { STATUS, FORMATOS, dataCurta, formatoNome, formatoOpcao, iniciais, prioridadeInfo, type Demanda, type Perfil } from '@/lib/tipos'
 import { criarDemanda } from '../../actions'
-import CopiarLink from '@/components/CopiarLink'
+import CabecalhoCliente from '@/components/CabecalhoCliente'
 
 export default async function OperacaoCliente({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -15,21 +15,10 @@ export default async function OperacaoCliente({ params }: { params: Promise<{ id
     supabase.from('perfis').select('id, nome, papel').order('nome'),
   ])
   const pessoas = new Map((equipe as Perfil[] | null ?? []).map((p) => [p.id, p.nome]))
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? ''
-  const linkCliente = `${site}/c/${cliente.link_token}`
 
   return (
     <div className="pagina">
-      <header className="pagina-topo">
-        <div>
-          <span className="sobretitulo">Cliente · Método Trilha: {cliente.fase_trilha}</span>
-          <h1>{cliente.nome}</h1>
-        </div>
-        <div className="acoes">
-          <Link className="btn" href={`/c/${cliente.link_token}`} target="_blank">Ver como a cliente vê</Link>
-          <CopiarLink link={linkCliente} />
-        </div>
-      </header>
+      <CabecalhoCliente cliente={cliente} aba="operacao" />
 
       <details className="nova-demanda">
         <summary className="btn btn-escuro">+ Nova demanda</summary>

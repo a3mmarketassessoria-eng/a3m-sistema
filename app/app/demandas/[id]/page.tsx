@@ -102,12 +102,22 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             <label className="check"><input type="checkbox" name="para_cliente" /> Responder à cliente (aparece no link)</label>
             <BotaoSalvar texto="Comentar" />
           </form>
-          {((conversa ?? []) as Comentario[]).map((c) => (
-            <div key={c.id} className={`evento evento-${c.autor}${c.interno ? ' interno' : ''}`}>
-              <span className="evento-autor">{c.autor_nome} <small>· {quando(c.criado_em)}{c.interno && c.autor !== 'sistema' ? ' · interno' : ''}</small></span>
-              <span>{c.texto}</span>
-            </div>
-          ))}
+          <div className="conversa">
+            {((conversa ?? []) as Comentario[]).map((c) => {
+              const tipo = c.autor === 'sistema' ? 'sistema' : c.autor === 'cliente' ? 'cliente' : c.interno ? 'interno' : 'publico'
+              const selo = { sistema: '', cliente: 'Cliente', interno: 'Interno', publico: 'Visível para a cliente' }[tipo]
+              return (
+                <div key={c.id} className={`msg msg-${tipo}`}>
+                  <span className="msg-topo">
+                    <strong>{c.autor_nome}</strong>
+                    {selo && <span className="msg-selo">{selo}</span>}
+                    <small>{quando(c.criado_em)}</small>
+                  </span>
+                  <span className="msg-texto">{c.texto}</span>
+                </div>
+              )
+            })}
+          </div>
         </aside>
       </div>
     </div>

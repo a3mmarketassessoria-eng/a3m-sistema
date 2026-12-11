@@ -26,6 +26,9 @@ export default async function LayoutEquipe({ children }: { children: React.React
     <div className="interno">
       <nav className="lateral">
         <Link href="/app" className="lateral-marca">A³M Market</Link>
+        <span className="lateral-titulo">Visões</span>
+        <Link href="/app/geral" className="lateral-item">Visão geral</Link>
+        <Link href="/app/minhas" className="lateral-item">Minhas demandas</Link>
         <span className="lateral-titulo">Clientes</span>
         {(clientes ?? []).map((c) => (
           <Link key={c.id} href={`/app/clientes/${c.id}`} className="lateral-item">{c.nome}</Link>

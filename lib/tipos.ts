@@ -148,3 +148,28 @@ export function quando(iso: string) {
   const d = new Date(iso)
   return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
 }
+
+// ---------------------------------------------------------------- gestão do cliente
+export const FASES_TRILHA = ['Posicionamento', 'Presença', 'Conversão', 'Retenção', 'Amplificação'] as const
+
+export type CategoriaGestao = 'onboarding' | 'documentacao' | 'acompanhamento'
+export type StatusGestao = 'a_iniciar' | 'em_andamento' | 'aguardando_cliente' | 'aguardando_interno' | 'em_risco' | 'concluido' | 'cancelado'
+export type ItemGestao = { id: string; cliente_id: string; categoria: CategoriaGestao; titulo: string; nota: string; prazo: string | null; status: StatusGestao }
+
+// Mesmos status e cores da lista "Gestão do cliente" no ClickUp.
+export const STATUS_GESTAO: { id: StatusGestao; nome: string; fundo: string; texto: string }[] = [
+  { id: 'a_iniciar', nome: 'A iniciar', fundo: '#ECEEE6', texto: '#4A5243' },
+  { id: 'em_andamento', nome: 'Em andamento', fundo: '#E6E4FB', texto: '#3F37A8' },
+  { id: 'aguardando_cliente', nome: 'Aguardando cliente', fundo: '#FBE7DA', texto: '#9A3D12' },
+  { id: 'aguardando_interno', nome: 'Aguardando interno', fundo: '#FBF1D6', texto: '#7A5A0A' },
+  { id: 'em_risco', nome: 'Em risco', fundo: '#F6DEDE', texto: '#9B2226' },
+  { id: 'concluido', nome: 'Concluído', fundo: '#E3EFE6', texto: '#1F6B45' },
+  { id: 'cancelado', nome: 'Cancelado', fundo: '#ECEEE6', texto: '#5A6352' },
+]
+export const statusGestaoInfo = (s: StatusGestao) => STATUS_GESTAO.find((x) => x.id === s)!
+
+export const CATEGORIAS_GESTAO: { id: CategoriaGestao; nome: string }[] = [
+  { id: 'documentacao', nome: 'Documentação do mês' },
+  { id: 'acompanhamento', nome: 'Acompanhamento' },
+  { id: 'onboarding', nome: 'Onboarding' },
+]
