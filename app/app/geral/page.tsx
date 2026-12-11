@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { supabaseServidor } from '@/lib/supabase/server'
-import { STATUS, dataCurta, formatoNome, iniciais, prioridadeInfo, type Demanda } from '@/lib/tipos'
+import { STATUS, dataCurta, formatoNome, iniciais, nomeResponsavel, prioridadeInfo, type Demanda } from '@/lib/tipos'
 import { PERIODOS, hojeISO, intervalo, type Periodo } from '@/lib/datas'
 import { corDoCliente } from '@/lib/cores-clientes'
 import { Chips, Segmento } from '@/components/Filtros'
 
-type Busca = { periodo?: string; cliente?: string; pessoa?: string; alteracao?: string }
+type Busca = { periodo?: string; cliente?: string; pessoa?: string; alteracao?: string; feitas?: string }
 
 // Todos os clientes, status empilhados de cima para baixo como no ClickUp, cada grupo ordenado por entrega.
 export default async function VisaoGeral({ searchParams }: { searchParams: Promise<Busca> }) {
@@ -13,6 +13,7 @@ export default async function VisaoGeral({ searchParams }: { searchParams: Promi
   const periodo = (['hoje', 'semana', 'mes', 'todas'].includes(busca.periodo ?? '') ? busca.periodo : 'semana') as Periodo
   const db = await supabaseServidor()
   let q = db.from('demandas').select('*').neq('status', 'publicado').order('entrega', { ascending: true, nullsFirst: false })
+  if (!busca.feitas) q = q.neq('status', 'aprovado')
   const faixa = intervalo(periodo)
   if (faixa) q = q.gte('entrega', faixa[0]).lte('entrega', faixa[1])
   if (busca.cliente) q = q.eq('cliente_id', busca.cliente)
@@ -27,7 +28,7 @@ export default async function VisaoGeral({ searchParams }: { searchParams: Promi
   const nomePessoa = new Map((equipe ?? []).map((p) => [p.id, p.nome]))
   const lista = (demandas ?? []) as Demanda[]
   const hoje = hojeISO()
-  const params = { periodo, cliente: busca.cliente, pessoa: busca.pessoa, alteracao: busca.alteracao }
+  const params = { periodo, cliente: busca.cliente, pessoa: busca.pessoa, alteracao: busca.alteracao, feitas: busca.feitas }
 
   return (
     <div className="pagina">
@@ -45,6 +46,8 @@ export default async function VisaoGeral({ searchParams }: { searchParams: Promi
           opcoes={(equipe ?? []).map((p) => ({ id: p.id, nome: p.nome }))} />
         <Chips base="/app/geral" chave="alteracao" atual={busca.alteracao} params={params} todos="Com e sem tag"
           opcoes={[{ id: '1', nome: 'Só com Alteração' }]} />
+        <Chips base="/app/geral" chave="feitas" atual={busca.feitas} params={params} todos="Sem as feitas"
+          opcoes={[{ id: '1', nome: 'Mostrar feitas' }]} />
       </div>
 
       {lista.length === 0 && <p className="vazio">Nenhuma demanda nesse período.</p>}
@@ -66,7 +69,7 @@ export default async function VisaoGeral({ searchParams }: { searchParams: Promi
                     <Link key={d.id} href={`/app/demandas/${d.id}`} className="linha-demanda">
                       <span className="ld-titulo"><span className="formato">{formatoNome(d.formato)}</span>{d.titulo}</span>
                       <span className="ld-cliente"><span className="bolinha" style={{ background: corDoCliente(d.cliente_id) }} />{nomeCliente.get(d.cliente_id)}</span>
-                      <span className="ld-pessoa"><span className="avatar avatar-p">{d.responsavel_id ? iniciais(nomePessoa.get(d.responsavel_id) ?? '?') : '·'}</span>{d.responsavel_id ? nomePessoa.get(d.responsavel_id) : 'Ninguém'}</span>
+                      <span className="ld-pessoa"><span className="avatar avatar-p">{nomeResponsavel(d, nomePessoa) ? iniciais(nomeResponsavel(d, nomePessoa)) : '·'}</span>{nomeResponsavel(d, nomePessoa) || 'Ninguém'}</span>
                       <span className="prio" style={{ color: p.cor }}>{p.nome}</span>
                       <span>{d.tags.includes('alteracao') && <span className="tag-alteracao">Alteração</span>}</span>
                       <strong className={atrasada ? 'entrega atrasada' : 'entrega'}>{dataCurta(d.entrega)}</strong>

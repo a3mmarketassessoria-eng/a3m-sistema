@@ -28,12 +28,13 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
   const capaAuto = video?.capa_caminho ?? null
   const capaUrl = url(d.capa_caminho ?? capaAuto)
   const st = statusInfo(d.status)
-  const responsavel = equipe?.find((p) => p.id === d.responsavel_id)?.nome
+  const responsavel = equipe?.find((p) => p.id === d.responsavel_id)?.nome ?? (d.responsavel_externo ? `${d.responsavel_externo} (ClickUp)` : null)
 
   return (
     <div className="pagina">
       <nav className="migalhas">
         <Link href={`/app/clientes/${d.cliente_id}`}>{cliente?.nome}</Link> / <span>Demanda</span>
+        {d.clickup_id && <> · <a href={`https://app.clickup.com/t/${d.clickup_id}`} target="_blank" rel="noreferrer">ver no ClickUp</a></>}
       </nav>
       <div className="card-aberto">
         <article className="painel card-principal">

@@ -113,21 +113,22 @@ export default async function GestaoCliente({ params }: { params: Promise<{ id: 
 
       <div className="grade-gestao tres">
         {CATEGORIAS_GESTAO.map((cat) => {
+          const largo = cat.id === 'trilha'
           const doTipo = lista.filter((i) => i.categoria === cat.id)
           const feitos = doTipo.filter((i) => i.status === 'concluido').length
           return (
-            <section key={cat.id} className="painel bloco">
+            <section key={cat.id} className={largo ? 'painel bloco largo-total' : 'painel bloco'}>
               <h2>{cat.nome} {cat.id === 'onboarding' && doTipo.length > 0 && <small>{feitos} de {doTipo.length}</small>}</h2>
               {cat.id === 'onboarding' && doTipo.length > 0 && (
                 <div className="barra-fina"><div style={{ width: `${(feitos / doTipo.length) * 100}%` }} /></div>
               )}
-              {doTipo.map((it) => {
+              {doTipo.filter((i) => !i.pai_id).flatMap((pai) => [pai, ...doTipo.filter((f) => f.pai_id === pai.id)]).map((it) => {
                 const st = statusGestaoInfo(it.status)
                 return (
-                  <div key={it.id} className="linha-item">
+                  <div key={it.id} className={it.pai_id ? 'linha-item filho' : doTipo.some((f) => f.pai_id === it.id) ? 'linha-item pai' : 'linha-item'}>
                     <div className="linha-texto">
                       <strong>{it.titulo}</strong>
-                      <span>{[it.prazo ? dataComDia(it.prazo) : '', it.nota].filter(Boolean).join(' · ')}</span>
+                      <span>{[it.prazo ? dataComDia(it.prazo) : '', it.responsavel_externo, it.nota].filter(Boolean).join(' · ')}</span>
                     </div>
                     <form action={mudarStatusGestao} className="status-gestao" style={{ background: st.fundo, color: st.texto }}>
                       <input {...oculto} /><input type="hidden" name="id" value={it.id} />
@@ -140,6 +141,7 @@ export default async function GestaoCliente({ params }: { params: Promise<{ id: 
                   </div>
                 )
               })}
+              {doTipo.length === 0 && <p className="vazio-p">Nada cadastrado.</p>}
               <form action={criarItemGestao} className="form-novo">
                 <input {...oculto} /><input type="hidden" name="categoria" value={cat.id} />
                 <label className="largo">Novo item<input name="titulo" required /></label>

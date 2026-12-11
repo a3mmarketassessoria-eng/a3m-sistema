@@ -35,6 +35,8 @@ export type Demanda = {
   status: Status
   prioridade: Prioridade
   responsavel_id: string | null
+  responsavel_externo: string
+  clickup_id: string | null
   entrega: string | null
   data_publicacao: string | null
   brief: string
@@ -152,9 +154,9 @@ export function quando(iso: string) {
 // ---------------------------------------------------------------- gestão do cliente
 export const FASES_TRILHA = ['Posicionamento', 'Presença', 'Conversão', 'Retenção', 'Amplificação'] as const
 
-export type CategoriaGestao = 'onboarding' | 'documentacao' | 'acompanhamento'
+export type CategoriaGestao = 'trilha' | 'onboarding' | 'documentacao' | 'acompanhamento'
 export type StatusGestao = 'a_iniciar' | 'em_andamento' | 'aguardando_cliente' | 'aguardando_interno' | 'em_risco' | 'concluido' | 'cancelado'
-export type ItemGestao = { id: string; cliente_id: string; categoria: CategoriaGestao; titulo: string; nota: string; prazo: string | null; status: StatusGestao }
+export type ItemGestao = { id: string; cliente_id: string; categoria: CategoriaGestao; titulo: string; nota: string; prazo: string | null; status: StatusGestao; pai_id: string | null; responsavel_externo: string; clickup_id: string | null }
 
 // Mesmos status e cores da lista "Gestão do cliente" no ClickUp.
 export const STATUS_GESTAO: { id: StatusGestao; nome: string; fundo: string; texto: string }[] = [
@@ -169,7 +171,14 @@ export const STATUS_GESTAO: { id: StatusGestao; nome: string; fundo: string; tex
 export const statusGestaoInfo = (s: StatusGestao) => STATUS_GESTAO.find((x) => x.id === s)!
 
 export const CATEGORIAS_GESTAO: { id: CategoriaGestao; nome: string }[] = [
-  { id: 'documentacao', nome: 'Documentação do mês' },
+  { id: 'trilha', nome: 'Etapas do Método Trilha' },
+  { id: 'documentacao', nome: 'Ciclo mensal e documentação' },
   { id: 'acompanhamento', nome: 'Acompanhamento' },
   { id: 'onboarding', nome: 'Onboarding' },
 ]
+
+// Nome do responsável: quem tem login aqui, senão o nome que veio do ClickUp.
+export function nomeResponsavel(d: { responsavel_id: string | null; responsavel_externo?: string }, pessoas: Map<string, string>) {
+  if (d.responsavel_id) return pessoas.get(d.responsavel_id) ?? ''
+  return d.responsavel_externo ?? ''
+}
