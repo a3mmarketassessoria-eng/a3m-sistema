@@ -1,0 +1,148 @@
+// Tipos e rótulos compartilhados entre a visão do time e o link da cliente.
+
+export type Status =
+  | 'direcionamento_criativo'
+  | 'aguardando_material'
+  | 'copy'
+  | 'aprovacao_copy'
+  | 'design'
+  | 'para_aprovacao'
+  | 'aprovado'
+  | 'publicado'
+
+export type Formato = 'reels' | 'carrossel' | 'post' | 'stories' | 'arte' | 'outro'
+export type Prioridade = 'alta' | 'media' | 'baixa'
+
+export type Cliente = {
+  id: string
+  nome: string
+  link_token: string
+  link_ativo: boolean
+  cor_fundo: string
+  cor_texto: string
+  cor_destaque: string
+  fase_trilha: string
+  ativo: boolean
+}
+
+export type Perfil = { id: string; nome: string; papel: 'admin' | 'equipe' }
+
+export type Demanda = {
+  id: string
+  cliente_id: string
+  titulo: string
+  formato: Formato
+  status: Status
+  prioridade: Prioridade
+  responsavel_id: string | null
+  entrega: string | null
+  data_publicacao: string | null
+  brief: string
+  legenda: string
+  link_cru: string
+  link_editado: string
+  roteiro: string
+  referencia: string
+  tags: string[]
+  visivel_cliente: boolean
+  criado_em: string
+  atualizado_em: string
+}
+
+export type Midia = {
+  id: string
+  demanda_id: string
+  tipo: 'video' | 'imagem'
+  caminho: string
+  capa_caminho: string | null
+  ordem: number
+  versao: number
+  atual: boolean
+  nome_original: string | null
+  criado_em: string
+}
+
+export type Comentario = {
+  id: string
+  demanda_id: string
+  autor: 'equipe' | 'cliente' | 'sistema'
+  autor_nome: string
+  texto: string
+  interno: boolean
+  criado_em: string
+}
+
+// Ordem e rótulos iguais ao "Espaço das demandas" do ClickUp, com as mesmas cores.
+export const STATUS: { id: Status; nome: string; cor: string; texto: string }[] = [
+  { id: 'direcionamento_criativo', nome: 'Direcionamento criativo', cor: '#87909E', texto: '#FFFFFF' },
+  { id: 'aguardando_material', nome: 'Aguardando material', cor: '#A18072', texto: '#FFFFFF' },
+  { id: 'copy', nome: 'Copy', cor: '#1090E0', texto: '#FFFFFF' },
+  { id: 'aprovacao_copy', nome: 'Para aprovação de copy', cor: '#3E63DD', texto: '#FFFFFF' },
+  { id: 'design', nome: 'Design', cor: '#FFC53D', texto: '#0D0E10' },
+  { id: 'para_aprovacao', nome: 'Para aprovação', cor: '#F76808', texto: '#FFFFFF' },
+  { id: 'aprovado', nome: 'Feito', cor: '#12A594', texto: '#FFFFFF' },
+  { id: 'publicado', nome: 'Publicado', cor: '#008844', texto: '#FFFFFF' },
+]
+export const statusInfo = (s: Status) => STATUS.find((x) => x.id === s)!
+
+export const FORMATOS: { id: Formato; nome: string }[] = [
+  { id: 'reels', nome: 'Reels' },
+  { id: 'carrossel', nome: 'Carrossel' },
+  { id: 'post', nome: 'Post' },
+  { id: 'stories', nome: 'Stories' },
+  { id: 'arte', nome: 'Arte' },
+  { id: 'outro', nome: 'Outro' },
+]
+export const formatoNome = (f: Formato) => FORMATOS.find((x) => x.id === f)?.nome ?? f
+
+export const PRIORIDADES: { id: Prioridade; nome: string; cor: string }[] = [
+  { id: 'alta', nome: 'Alta', cor: '#B4471F' },
+  { id: 'media', nome: 'Média', cor: '#8A6D1F' },
+  { id: 'baixa', nome: 'Baixa', cor: '#5A6352' },
+]
+export const prioridadeInfo = (p: Prioridade) => PRIORIDADES.find((x) => x.id === p)!
+
+// O que a cliente vê: cinco etapas em linguagem simples.
+export type EtapaCliente = 'roteiro' | 'criacao' | 'aprovar' | 'agendado' | 'publicado'
+export const ETAPAS_CLIENTE: { id: EtapaCliente; nome: string; passo: number }[] = [
+  { id: 'publicado', nome: 'Publicados', passo: 5 },
+  { id: 'agendado', nome: 'Agendados', passo: 4 },
+  { id: 'aprovar', nome: 'Para você aprovar', passo: 3 },
+  { id: 'criacao', nome: 'Em criação e edição', passo: 2 },
+  { id: 'roteiro', nome: 'Em roteiro', passo: 1 },
+]
+export function etapaCliente(s: Status): EtapaCliente {
+  if (s === 'publicado') return 'publicado'
+  if (s === 'aprovado') return 'agendado'
+  if (s === 'para_aprovacao') return 'aprovar'
+  if (s === 'design') return 'criacao'
+  return 'roteiro'
+}
+export const ETAPA_TEXTO: Record<EtapaCliente, string> = {
+  roteiro: 'Roteiro sendo escrito',
+  criacao: 'Em design e edição',
+  aprovar: 'Esperando sua aprovação',
+  agendado: 'Aprovado e agendado',
+  publicado: 'Publicado',
+}
+
+export const iniciais = (nome: string) =>
+  nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('')
+
+export function dataCurta(iso: string | null) {
+  if (!iso) return 'Sem data'
+  const [a, m, d] = iso.slice(0, 10).split('-')
+  return `${d}/${m}`
+}
+
+export function dataComDia(iso: string | null) {
+  if (!iso) return 'Sem data'
+  const d = new Date(iso.slice(0, 10) + 'T12:00:00')
+  const dia = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][d.getDay()]
+  return `${dia}, ${dataCurta(iso)}`
+}
+
+export function quando(iso: string) {
+  const d = new Date(iso)
+  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
+}

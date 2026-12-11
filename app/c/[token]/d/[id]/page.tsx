@@ -1,0 +1,54 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { clientePorToken, demandaDaCliente } from '@/lib/cliente'
+import { ETAPA_TEXTO, dataComDia, etapaCliente, formatoNome, quando } from '@/lib/tipos'
+import MidiaCliente from '@/components/cliente/MidiaCliente'
+import Aprovacao from '@/components/cliente/Aprovacao'
+
+export default async function AprovarConteudo({ params }: { params: Promise<{ token: string; id: string }> }) {
+  const { token, id } = await params
+  const cliente = await clientePorToken(token)
+  if (!cliente) notFound()
+  const dados = await demandaDaCliente(cliente, id)
+  if (!dados) notFound()
+  const { demanda: d, midias, conversa } = dados
+  const paraAprovar = d.status === 'para_aprovacao'
+
+  return (
+    <main className="c-pagina">
+      <header className="c-barra-topo">
+        <Link href={`/c/${token}`} className="c-voltar" aria-label="Voltar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </Link>
+        <div>
+          <span className="c-rotulo">{formatoNome(d.formato).toUpperCase()} · {dataComDia(d.data_publicacao ?? d.entrega).toUpperCase()}</span>
+          <strong>{paraAprovar ? 'Aprovação de conteúdo' : ETAPA_TEXTO[etapaCliente(d.status)]}</strong>
+        </div>
+      </header>
+
+      <div className="c-corpo">
+        <h1 className="c-titulo">{d.titulo}</h1>
+        {midias.length > 0 ? <MidiaCliente midias={midias} /> : <div className="c-sem-midia">O material ainda está em produção.</div>}
+
+        {d.legenda && (
+          <section className="c-bloco">
+            <span className="c-rotulo">LEGENDA</span>
+            <p className="c-legenda">{d.legenda}</p>
+          </section>
+        )}
+
+        <section className="c-secao">
+          <span className="c-rotulo">CONVERSA SOBRE ESTE POST</span>
+          {conversa.map((c) => (
+            <div key={c.id} className={`c-msg${c.autor === 'cliente' ? ' minha' : ''}`}>
+              <strong>{c.autor === 'cliente' ? 'Você' : c.autor === 'equipe' ? 'Equipe A³M' : c.autor_nome} <small>· {quando(c.criado_em)}</small></strong>
+              <span>{c.texto}</span>
+            </div>
+          ))}
+        </section>
+
+        <Aprovacao token={token} demandaId={d.id} paraAprovar={paraAprovar} />
+      </div>
+    </main>
+  )
+}

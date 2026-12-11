@@ -1,0 +1,54 @@
+'use client'
+import { useRef, useState } from 'react'
+
+type M = { id: string; tipo: 'video' | 'imagem'; url: string | null; capa: string | null }
+
+// Vídeo: player nativo do celular (toca em tela cheia no iPhone e no Android).
+// Imagens: carrossel que desliza com o dedo, como no Instagram.
+export default function MidiaCliente({ midias }: { midias: M[] }) {
+  const trilho = useRef<HTMLDivElement>(null)
+  const [atual, setAtual] = useState(0)
+
+  if (midias.length === 1 && midias[0]!.tipo === 'video') {
+    const v = midias[0]!
+    return (
+      <video className="c-video" src={v.url ?? undefined} poster={v.capa ?? undefined} controls playsInline preload="metadata">
+        Seu navegador não conseguiu abrir o vídeo.
+      </video>
+    )
+  }
+
+  return (
+    <div className="c-carrossel">
+      <div
+        ref={trilho}
+        className="c-carrossel-trilho"
+        onScroll={(e) => {
+          const el = e.currentTarget
+          setAtual(Math.round(el.scrollLeft / el.clientWidth))
+        }}
+      >
+        {midias.map((m) =>
+          m.tipo === 'video' ? (
+            <video key={m.id} src={m.url ?? undefined} poster={m.capa ?? undefined} controls playsInline preload="metadata" />
+          ) : (
+            <img key={m.id} src={m.url ?? undefined} alt="" />
+          ),
+        )}
+      </div>
+      {midias.length > 1 && (
+        <div className="c-pontos">
+          {midias.map((m, i) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-label={`Ir para ${i + 1} de ${midias.length}`}
+              className={i === atual ? 'on' : ''}
+              onClick={() => trilho.current?.scrollTo({ left: i * trilho.current.clientWidth, behavior: 'smooth' })}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

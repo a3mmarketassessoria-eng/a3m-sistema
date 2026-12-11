@@ -1,0 +1,128 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { supabaseServidor } from '@/lib/supabase/server'
+import type { Status } from '@/lib/tipos'
+
+async function equipe() {
+  const supabase = await supabaseServidor()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) redirect('/login')
+  const { data: perfil } = await supabase.from('perfis').select('id, nome').eq('id', data.user.id).single()
+  if (!perfil) redirect('/login')
+  return { supabase, perfil }
+}
+
+const texto = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
+
+export async function criarDemanda(form: FormData) {
+  const { supabase, perfil } = await equipe()
+  const cliente_id = texto(form, 'cliente_id')
+  const { data, error } = await supabase
+    .from('demandas')
+    .insert({
+      cliente_id,
+      titulo: texto(form, 'titulo') || 'Nova demanda',
+      formato: texto(form, 'formato') || 'reels',
+      responsavel_id: texto(form, 'responsavel_id') || null,
+      entrega: texto(form, 'entrega') || null,
+      criado_por: perfil.id,
+    })
+    .select('id')
+    .single()
+  if (error) throw new Error(error.message)
+  redirect(`/app/demandas/${data.id}`)
+}
+
+export async function salvarDemanda(form: FormData) {
+  const { supabase } = await equipe()
+  const id = texto(form, 'id')
+  const tags = form.get('alteracao') === 'on' ? ['alteracao'] : []
+  const { error } = await supabase
+    .from('demandas')
+    .update({
+      titulo: texto(form, 'titulo'),
+      formato: texto(form, 'formato'),
+      prioridade: texto(form, 'prioridade'),
+      responsavel_id: texto(form, 'responsavel_id') || null,
+      entrega: texto(form, 'entrega') || null,
+      data_publicacao: texto(form, 'data_publicacao') ? new Date(texto(form, 'data_publicacao')).toISOString() : null,
+      brief: texto(form, 'brief'),
+      legenda: texto(form, 'legenda'),
+      link_cru: texto(form, 'link_cru'),
+      link_editado: texto(form, 'link_editado'),
+      roteiro: texto(form, 'roteiro'),
+      referencia: texto(form, 'referencia'),
+      visivel_cliente: form.get('visivel_cliente') === 'on',
+      tags,
+    })
+    .eq('id', id)
+  if (error) throw new Error(error.message)
+  revalidatePath(`/app/demandas/${id}`)
+}
+
+export async function mudarStatus(id: string, status: Status) {
+  const { supabase, perfil } = await equipe()
+  const { error } = await supabase.from('demandas').update({ status }).eq('id', id)
+  if (error) throw new Error(error.message)
+  await supabase.from('comentarios').insert({
+    demanda_id: id,
+    autor: 'sistema',
+    autor_nome: 'Sistema',
+    texto: `${perfil.nome} mudou a etapa.`,
+    interno: true,
+  })
+  revalidatePath(`/app/demandas/${id}`)
+}
+
+export async function comentar(form: FormData) {
+  const { supabase, perfil } = await equipe()
+  const demanda_id = texto(form, 'demanda_id')
+  const t = texto(form, 'texto')
+  if (!t) return
+  await supabase.from('comentarios').insert({
+    demanda_id,
+    autor: 'equipe',
+    autor_id: perfil.id,
+    autor_nome: perfil.nome,
+    texto: t,
+    // Por padrão comentário da equipe é interno; marcar "responder à cliente" para aparecer no link.
+    interno: form.get('para_cliente') !== 'on',
+  })
+  revalidatePath(`/app/demandas/${demanda_id}`)
+}
+
+// Chamado pelo navegador depois que o arquivo terminou de subir para o Storage.
+export async function registrarMidias(
+  demanda_id: string,
+  arquivos: { tipo: 'video' | 'imagem'; caminho: string; capa_caminho: string | null; ordem: number; nome_original: string; tamanho_bytes: number }[],
+) {
+  const { supabase, perfil } = await equipe()
+  const { data: anteriores } = await supabase.from('midias').select('versao').eq('demanda_id', demanda_id).order('versao', { ascending: false }).limit(1)
+  const versao = (anteriores?.[0]?.versao ?? 0) + 1
+  // Nova versão substitui a anterior no link da cliente; as antigas ficam no histórico.
+  await supabase.from('midias').update({ atual: false }).eq('demanda_id', demanda_id).eq('atual', true)
+  const { error } = await supabase
+    .from('midias')
+    .insert(arquivos.map((a) => ({ ...a, demanda_id, versao, atual: true, enviado_por: perfil.id })))
+  if (error) throw new Error(error.message)
+  await supabase.from('comentarios').insert({
+    demanda_id,
+    autor: 'sistema',
+    autor_nome: 'Sistema',
+    texto: `${perfil.nome} enviou a versão ${versao} (${arquivos.length} arquivo${arquivos.length > 1 ? 's' : ''}).`,
+    interno: true,
+  })
+  revalidatePath(`/app/demandas/${demanda_id}`)
+}
+
+export async function sair() {
+  const supabase = await supabaseServidor()
+  await supabase.auth.signOut()
+  redirect('/login')
+}
+
+export async function mudarStatusForm(form: FormData) {
+  await mudarStatus(texto(form, 'id'), texto(form, 'status') as Status)
+}
