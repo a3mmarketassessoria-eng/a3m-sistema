@@ -276,3 +276,11 @@ label.check input { width: auto; }
 .largo-total { grid-column: 1 / -1; }
 .vazio-p { margin: 0; font-size: 13px; color: #5A6352; }
 .coluna-recolhida { gap: 8px; }
+
+/* ------------------------------------------------------------ links clicáveis */
+.links-rapidos { display: flex; flex-wrap: wrap; gap: 8px; }
+.link-rapido { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 10px; background: #0A2516; color: #F3F4EE; font-size: 13px; font-weight: 600; text-decoration: none; }
+.link-rapido:hover { background: #617157; color: #FFFFFF; }
+.link-rapido.vazio { background: #F3F4EE; color: #5A6352; font-weight: 500; border: 1px dashed #D5D9CC; }
+.link-texto { color: #3F5A2E; text-decoration: underline; word-break: break-all; }
+.brief-leitura { margin: 0; font-size: 13px; line-height: 1.6; white-space: pre-line; background: #F8F9F4; border-radius: 10px; padding: 12px 14px; }

@@ -1,7 +1,7 @@
 # Gera o SQL de importação da Isabelle a partir dos dados lidos do ClickUp.
-import re, sys
+import os, re, sys
 from datetime import datetime, timezone, timedelta
-sys.path.insert(0, __import__('os').path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dados_isabelle as D
 
 BRT = timezone(timedelta(hours=-3))
@@ -16,9 +16,48 @@ STATUS_G = {'to do': 'a_iniciar', 'a iniciar': 'a_iniciar', 'em andamento': 'em_
             'aguardando interno': 'aguardando_interno', 'em risco': 'em_risco', 'concluído': 'concluido', 'cancelado': 'cancelado'}
 MESES = ('DEZEMBRO', 'NOVEMBRO', 'JULHO')
 
-def titulo(n):
+def titulo_bruto(n):
     t = re.sub(r'^\[ISABELLE\]\s*(-\s*)*', '', n).strip()
     return re.sub(r'\s{2,}', ' ', t)
+
+# Mês do calendário a que cada lote de tarefas pertence (pelo prefixo do id no ClickUp).
+LOTES = [('17tqamfcc', 'DEZEMBRO'), ('17tqamf4j5', 'NOVEMBRO'), ('17tqamf55x', 'NOVEMBRO'), ('17tqamf8yn6', 'NOVEMBRO'),
+         ('86ajmyr', 'AGOSTO'), ('86ajmyq', 'AGOSTO'), ('86ak28etj', 'AGOSTO'), ('86ajbf', 'JULHO'), ('86ajn0g6f', 'JULHO'),
+         ('86ajfnfbm', 'JULHO'), ('86afu1yxp', 'JULHO'), ('86aj46', 'JUNHO'), ('86ah', 'MAIO'), ('86agv', 'ABRIL'),
+         ('86agwm', 'ABRIL'), ('86afu', 'MARÇO')]
+ROTULOS = {'DEZEMBRO': 'CALENDÁRIO', 'NOVEMBRO': 'CALENDÁRIO', 'JULHO': 'CALENDÁRIO', 'ESTÁTICO BLACK': 'ESTÁTICO BLACK',
+           'CATALOGO IMPRESSO': 'CATÁLOGO IMPRESSO', 'POSTAGEM DIA DAS MÃES': 'DIA DAS MÃES', 'DEPOIMENTO 1': 'DEPOIMENTO 1',
+           'ROTEIRO PARA CAPTAÇÃO': 'ROTEIRO DE CAPTAÇÃO'}
+
+def mes_do_lote(cid):
+    return next(m for pre, m in LOTES if cid.startswith(pre))
+
+# Padrão A3M: [POST 07] [ISABELLE] [DEZEMBRO]
+def titulo_padrao(cid, n, cliente='ISABELLE'):
+    bruto = titulo_bruto(n).upper()
+    m = re.match(r'POST\s*(\d+)', bruto)
+    if m:
+        rotulo = f'POST {int(m.group(1)):02d}'
+    elif bruto.startswith('ROTEIRO DE CAPTAÇÃO'):
+        rotulo = re.sub(r'\s*\(.*\)', '', bruto)
+    else:
+        rotulo = ROTULOS.get(bruto, bruto)
+    return f'[{rotulo}] [{cliente}] [{mes_do_lote(cid)}]'
+
+titulo = titulo_bruto
+
+def brief_de(cid, n):
+    bruto = titulo_bruto(n)
+    rotulo = titulo_padrao(cid, n).split('] [')[0].strip('[')
+    desc = D.DESCRICOES.get(cid, '')
+    if bruto.upper() == rotulo or bruto.upper() == mes_do_lote(cid):
+        return desc
+    return (f'Nome no ClickUp: {bruto}' + ('\n\n' + desc if desc else '')).strip()
+
+def links_de(cid):
+    cru, ed, ref = D.LINKS.get(cid, ('', '', ''))
+    dcru, ded = D.LINKS_DRIVE.get(cid, ('', ''))
+    return (cru or dcru, ed or ded, ref)
 
 def formato(n):
     u = n.upper()
@@ -67,5 +106,5 @@ for fase in (None, 'filhos'):
                    f"((select id from _c), {q(cid)}, '{categoria(cid, pai)}', {q(nome)}, {q(D.NOTAS_GESTAO.get(cid, ''))}, {data(due)}, '{STATUS_G[st]}', {q(', '.join(resp))}, {pai_sql}) "
                    "on conflict (clickup_id) do update set titulo = excluded.titulo, status = excluded.status, prazo = excluded.prazo, responsavel_externo = excluded.responsavel_externo;")
 out.append("commit;")
-open(__import__('os').path.join(__import__('os').path.dirname(__file__), 'importar_isabelle.sql'), 'w').write('\n'.join(out) + '\n')
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'importar_isabelle.sql'), 'w').write('\n'.join(out) + '\n')
 print(len(out), 'linhas', sum(len(l) for l in out), 'bytes')

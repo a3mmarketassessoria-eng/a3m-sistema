@@ -6,6 +6,7 @@ import { comentar, salvarDemanda } from '../../actions'
 import EnviarMidia from '@/components/EnviarMidia'
 import StatusEtapa from '@/components/StatusEtapa'
 import BotaoSalvar from '@/components/BotaoSalvar'
+import TextoComLinks from '@/components/TextoComLinks'
 
 export default async function DemandaAberta({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -50,6 +51,31 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             <StatusEtapa id={d.id} atual={d.status} />
           </div>
 
+          <nav className="links-rapidos" aria-label="Links da demanda">
+            {[
+              { rotulo: 'Material cru', url: d.link_cru },
+              { rotulo: 'Material editado', url: d.link_editado },
+              { rotulo: 'Referência', url: d.referencia.startsWith('http') || d.referencia.startsWith('www') ? d.referencia : '' },
+              { rotulo: 'ClickUp', url: d.clickup_id ? `https://app.clickup.com/t/${d.clickup_id}` : '' },
+            ].map((l) =>
+              l.url ? (
+                <a key={l.rotulo} href={l.url.startsWith('http') ? l.url : `https://${l.url}`} target="_blank" rel="noreferrer" className="link-rapido">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
+                  {l.rotulo}
+                </a>
+              ) : (
+                l.rotulo !== 'ClickUp' && <span key={l.rotulo} className="link-rapido vazio">{l.rotulo}: sem link</span>
+              ),
+            )}
+          </nav>
+
+          {d.brief && (
+            <section className="bloco">
+              <h2>Brief</h2>
+              <p className="brief-leitura"><TextoComLinks texto={d.brief} /></p>
+            </section>
+          )}
+
           <section className="bloco">
             <h2>Material para a cliente</h2>
             <div className="material">
@@ -82,7 +108,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             <label>Responsável<select name="responsavel_id" defaultValue={d.responsavel_id ?? ''}><option value="">Ninguém</option>{(equipe ?? []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
             <label>Entrega<input type="date" name="entrega" defaultValue={d.entrega ?? ''} /></label>
             <label>Vai ao ar em<input type="datetime-local" name="data_publicacao" defaultValue={d.data_publicacao ? d.data_publicacao.slice(0, 16) : ''} /></label>
-            <label className="largo">Brief<textarea name="brief" rows={4} defaultValue={d.brief} /></label>
+            <label className="largo">Brief (editar)<textarea name="brief" rows={4} defaultValue={d.brief} /></label>
             <label>Link do material cru (Drive)<input type="url" name="link_cru" defaultValue={d.link_cru} placeholder="https://drive.google.com/..." /></label>
             <label>Link do material editado (Drive)<input type="url" name="link_editado" defaultValue={d.link_editado} placeholder="https://drive.google.com/..." /></label>
             <label className="largo">Roteiro<textarea name="roteiro" rows={4} defaultValue={d.roteiro} /></label>
@@ -114,7 +140,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                     {selo && <span className="msg-selo">{selo}</span>}
                     <small>{quando(c.criado_em)}</small>
                   </span>
-                  <span className="msg-texto">{c.texto}</span>
+                  <span className="msg-texto"><TextoComLinks texto={c.texto} /></span>
                 </div>
               )
             })}

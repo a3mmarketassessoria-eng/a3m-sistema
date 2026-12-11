@@ -26,7 +26,7 @@ export default async function OperacaoCliente({ params, searchParams }: { params
         <summary className="btn btn-escuro">+ Nova demanda</summary>
         <form action={criarDemanda} className="form-linha">
           <input type="hidden" name="cliente_id" value={cliente.id} />
-          <label>Título<input name="titulo" required /></label>
+          <label>Nome<input name="titulo" required placeholder="POST 13 (vira [POST 13] [CLIENTE] [MÊS])" /></label>
           <label>Formato
             <select name="formato">{FORMATOS.map((f) => <option key={f.id} value={f.id}>{formatoOpcao(f)}</option>)}</select>
           </label>

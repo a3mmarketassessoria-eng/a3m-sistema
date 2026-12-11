@@ -1,11 +1,11 @@
 # Mesma importação, em formato compacto (um insert por tabela), para rodar direto no Supabase.
-import sys
-sys.path.insert(0, __import__('os').path.dirname(__file__))
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dados_isabelle as D
-from gerar_sql import q, data, quando, STATUS, STATUS_G, titulo, formato, visivel, categoria
+from gerar_sql import q, data, quando, STATUS, STATUS_G, titulo, titulo_padrao, brief_de, links_de, formato, visivel, categoria
 
 dem = ',\n'.join(
-    f"({q(cid)},{q(titulo(n))},'{formato(n)}','{STATUS[st]}',{data(due)},{q(D.DESCRICOES.get(cid,''))},{q(D.LINKS.get(cid,('','',''))[0])},{q(D.LINKS.get(cid,('','',''))[1])},{q(D.LINKS.get(cid,('','',''))[2])},{'true' if 'alteração' in tg else 'false'},{str(visivel(n)).lower()},{q(', '.join(r))})"
+    f"({q(cid)},{q(titulo_padrao(cid,n))},'{formato(n)}','{STATUS[st]}',{data(due)},{q(brief_de(cid,n))},{q(links_de(cid)[0])},{q(links_de(cid)[1])},{q(links_de(cid)[2])},{'true' if 'alteração' in tg else 'false'},{str(visivel(n)).lower()},{q(', '.join(r))})"
     for (cid, n, st, r, due, tg) in D.DEMANDAS)
 com = ',\n'.join(f"({q(c)},{q(t)},{q(a)},{q(x)},{quando(ms)})" for (c, t, a, ms, x) in D.COMENTARIOS)
 ges = lambda filhos: ',\n'.join(
@@ -44,5 +44,5 @@ select (select id from _c), v.cid, v.cat::categoria_gestao, v.t, v.n, v.p::date,
 on conflict (clickup_id) do update set titulo = excluded.titulo, status = excluded.status, prazo = excluded.prazo, responsavel_externo = excluded.responsavel_externo, pai_id = excluded.pai_id;
 commit;
 """
-open(__import__('os').path.join(__import__('os').path.dirname(__file__), 'importar_compacto.sql'), 'w').write(sql)
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'importar_compacto.sql'), 'w').write(sql)
 print(len(sql), 'bytes')

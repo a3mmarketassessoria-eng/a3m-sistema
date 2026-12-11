@@ -16,14 +16,28 @@ async function equipe() {
 
 const texto = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
 
+const MESES = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO']
+
+// Padrão A3M: [POST 07] [ISABELLE] [DEZEMBRO]. Quem digita "post 7" recebe o nome completo.
+function nomePadrao(digitado: string, apelido: string, entrega: string) {
+  if (digitado.startsWith('[')) return digitado
+  const base = digitado.toUpperCase().trim() || 'DEMANDA'
+  const post = base.match(/^POST\s*(\d+)$/)
+  const rotulo = post ? `POST ${post[1]!.padStart(2, '0')}` : base
+  const mes = MESES[entrega ? Number(entrega.slice(5, 7)) - 1 : new Date().getMonth()]
+  return `[${rotulo}] [${apelido}] [${mes}]`
+}
+
 export async function criarDemanda(form: FormData) {
   const { supabase, perfil } = await equipe()
   const cliente_id = texto(form, 'cliente_id')
+  const { data: cliente } = await supabase.from('clientes').select('nome, apelido').eq('id', cliente_id).single()
+  const apelido = cliente?.apelido || (cliente?.nome ?? '').split(' ')[0]!.toUpperCase()
   const { data, error } = await supabase
     .from('demandas')
     .insert({
       cliente_id,
-      titulo: texto(form, 'titulo') || 'Nova demanda',
+      titulo: nomePadrao(texto(form, 'titulo'), apelido, texto(form, 'entrega')),
       formato: texto(form, 'formato') || 'reels',
       responsavel_id: texto(form, 'responsavel_id') || null,
       entrega: texto(form, 'entrega') || null,

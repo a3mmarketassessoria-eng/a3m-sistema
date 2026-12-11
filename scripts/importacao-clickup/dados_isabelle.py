@@ -237,3 +237,20 @@ NOTAS_GESTAO = {
 "86ak3vfpv": "Mensalmente, analisar dados e resultados, revisar prioridades, identificar gargalos e oportunidades e preparar o alinhamento com o cliente. No fim do ciclo, decisões, pendências e próximos passos registrados e desdobrados em ações com responsáveis e prazos.",
 "86ak3vfnk": "Semanalmente, revisar prazos, pendências, produção, implementações do Método Trilha e pontos de atenção. Toda pendência vai para um responsável e é acompanhada até resolver.",
 }
+
+# Links de novembro achados no Drive (pasta NOVEMBRO 26 / POST N / MATERIAL CRU e MATERIAL EDITADO).
+# No ClickUp eles estavam escondidos atrás do texto "Folder MATERIAL CRU / EDITADO".
+LINKS_DRIVE = {
+"17tqamf4j5c": ("https://drive.google.com/drive/folders/1x9ewhUX6fyf5zVErhkNskzD6HvUywrCH","https://drive.google.com/drive/folders/1iDdrjFC0yeNhXPKKxmrP7Zih74Az1-wG"),
+"17tqamf4j5d": ("https://drive.google.com/drive/folders/1mdgpbGVOTLET5ptYUKSDXHuqPxERw4Ry","https://drive.google.com/drive/folders/1amHb9HR_yiV3MuSi1xO7K0Vjfx4fApUZ"),
+"17tqamf4j5e": ("https://drive.google.com/drive/folders/1A0-rlhJIukEI9QtP7HE3PD-4sUp0fGQh","https://drive.google.com/drive/folders/14qpWJLzQu0mmonsnP5g_cGsArOpvhygO"),
+"17tqamf4j5f": ("https://drive.google.com/drive/folders/1becfvy23LzeH_j55lJLNseI3wOCuC3Xa","https://drive.google.com/drive/folders/1yR1zI62HJTtBSbe_DrqFjLrGf_OJ1I2H"),
+"17tqamf4j5g": ("https://drive.google.com/drive/folders/18OV2df2Ei6xIGuq3-AVYLewGAmsV75sS","https://drive.google.com/drive/folders/1u6W6abyuEWHKf7GSMB5gOYAd95gc3EDM"),
+"17tqamf4j5h": ("https://drive.google.com/drive/folders/1QaHzaFzc7u2fuyTJrbUokZrUpOhnhGff","https://drive.google.com/drive/folders/1IZT_CXPrwpNDcLaGm2kvCKsAvarvwDuY"),
+"17tqamf4j5j": ("https://drive.google.com/drive/folders/1p7wDt0OMfLle4Dxd9-tKGIp-Yqg2GM4k","https://drive.google.com/drive/folders/1APGZKvMZqYAJlb2fRifm8g99tgJDx1ka"),
+"17tqamf55xn": ("https://drive.google.com/drive/folders/1xSo6XXxkvQHOiEXGQ5rQQSqdNfAzSPYX","https://drive.google.com/drive/folders/1TR8xeXyjtf1JXwKP5g72A7r1dk89MnBG"),
+"17tqamf55xq": ("https://drive.google.com/drive/folders/1f8pTIj82OHp4QfzcnV8JNPh9A83fMDkM","https://drive.google.com/drive/folders/1CDqMAtreMrk52_W1SIIlllLVNwK3G6II"),
+"17tqamf55xr": ("https://drive.google.com/drive/folders/1l3kn9TExVMt1Pi6F425wZUkp-V32F1QJ","https://drive.google.com/drive/folders/1HzFXdYDNmuHwgZh5ExN4qr9OrcJDwAX5"),
+"17tqamf55xt": ("https://drive.google.com/drive/folders/1d_Iwzte5li_V0CHFtNAfdOsu1RS06JFK","https://drive.google.com/drive/folders/1qa88-v-9Vp81MVAJkeeAqHXMZC5ftPHJ"),
+"17tqamf8yn6": ("","https://drive.google.com/drive/folders/1oFBLz5sCZjYqrV-Kj0Vhyu7VISVnocRf"),
+}
