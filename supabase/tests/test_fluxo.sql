@@ -54,8 +54,10 @@ reset role;
 do $$ begin assert (select feita from tarefas_cliente where id='00000000-0000-0000-0000-0000000000a1'); end $$;
 -- 8. RLS: anônimo e logado sem perfil não veem nada; equipe vê tudo
 set role anon;
-do $$ begin assert (select count(*) from demandas)=0, 'anon não deveria ver demandas';
-  assert (select count(*) from clientes)=0, 'anon não deveria ver clientes'; end $$;
+do $$ begin perform count(*) from demandas; raise exception 'anon não deveria ler demandas';
+exception when insufficient_privilege then null; end $$;
+do $$ begin perform count(*) from clientes; raise exception 'anon não deveria ler clientes';
+exception when insufficient_privilege then null; end $$;
 do $$ begin insert into demandas (cliente_id, titulo) values ('00000000-0000-0000-0000-0000000000c1','x'); raise exception 'anon não deveria inserir';
 exception when insufficient_privilege then null; end $$;
 reset role;

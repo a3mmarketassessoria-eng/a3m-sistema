@@ -27,8 +27,9 @@ no Claude, e espelho com o ClickUp durante a transição.
 
 ## Como colocar no ar
 
-1. **Supabase** (supabase.com): crie um projeto na região São Paulo. Em *SQL Editor*, rode
-   `supabase/migrations/0001_base.sql` e depois `supabase/seed.sql` (dados de exemplo da Isabelle).
+1. **Supabase** (supabase.com): crie um projeto na região São Paulo. Em *SQL Editor*, rode os arquivos de
+   `supabase/migrations/` em ordem (0001, 0002, 0003) e depois `supabase/seed.sql` (dados de exemplo da Isabelle).
+   No projeto atual da A3M isso já foi aplicado.
    Limite de tamanho por arquivo: no plano gratuito é 50 MB; para vídeos maiores, plano Pro e
    ajuste em *Storage > Settings*.
 2. **Equipe**: em *Authentication > Users*, crie o usuário de cada pessoa (e-mail e senha). Depois,

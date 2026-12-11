@@ -2,7 +2,8 @@
 -- Base de dados: equipe, clientes, demandas, mídia, comentários, tarefas da cliente,
 -- mensagens prontas e entradas de áudio/conversa. Segurança por RLS.
 
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ---------------------------------------------------------------- tipos
 create type papel_equipe as enum ('admin', 'equipe');
@@ -45,7 +46,7 @@ create table clientes (
   id uuid primary key default gen_random_uuid(),
   nome text not null,
   -- Token do link da cliente. Longo e aleatório: quem tem o link vê a central.
-  link_token text not null unique default encode(gen_random_bytes(24), 'hex'),
+  link_token text not null unique default encode(extensions.gen_random_bytes(24), 'hex'),
   link_ativo boolean not null default true,
   -- Paleta da cliente para a visão dela
   cor_fundo text not null default '#F7F1EB',
