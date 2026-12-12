@@ -6,7 +6,7 @@ import { supabaseServidor } from '@/lib/supabase/server'
 import { hojeISO } from '@/lib/datas'
 import { statusInfo, type Status } from '@/lib/tipos'
 import { instrucoes } from '@/lib/entrada/regras'
-import { organizar, transcrever } from '@/lib/entrada/ia'
+import { configuracaoIA, organizar, transcrever } from '@/lib/entrada/ia'
 
 type Supa = Awaited<ReturnType<typeof supabaseServidor>>
 
@@ -79,7 +79,7 @@ export async function processarEntrada(dados: { clienteId: string; tipo: 'audio'
       tipo: dados.tipo,
       caminho: dados.caminho ?? null,
       conteudo: dados.conteudo ?? null,
-      situacao: 'processando',
+      situacao: configuracaoIA().organizacao ? 'processando' : 'aguardando',
       origem: 'sistema',
       criado_por: perfil.id,
       autor_nome: perfil.nome,
@@ -87,7 +87,7 @@ export async function processarEntrada(dados: { clienteId: string; tipo: 'audio'
     .select('id, cliente_id, tipo, caminho, conteudo')
     .single<Entrada>()
   if (error || !e) return { erro: error?.message ?? 'Não consegui criar a entrada.' }
-  await rodar(supabase, e)
+  if (configuracaoIA().organizacao) await rodar(supabase, e)
   return { id: e.id }
 }
 

@@ -343,3 +343,4 @@ label.check input { width: auto; }
 .nota-ok { background: #DDEBD3; color: #0A2516; font-weight: 600; }
 .material-entrada summary { cursor: pointer; font-weight: 700; }
 .material-entrada[open] { display: flex; flex-direction: column; gap: 12px; }
+.entrada-modos.dois { grid-template-columns: repeat(2, 1fr); }

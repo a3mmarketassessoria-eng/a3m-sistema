@@ -1,11 +1,15 @@
 ---
 name: manda-pro-crm-a3m
-description: Lança no CRM da A3M o que saiu de um áudio, reunião ou conversa de cliente. Use quando pedirem "manda pro CRM A3M", "joga no CRM", "lança no sistema" ou parecido.
+description: Lança no CRM da A3M o que saiu de um áudio, reunião ou conversa de cliente, e organiza as entradas guardadas no sistema. Use quando pedirem "manda pro CRM A3M", "organiza as entradas pendentes", "joga no CRM" ou parecido.
 ---
 
 # Manda pro CRM A3M
 
 Transforma um áudio, uma transcrição de reunião ou uma conversa de WhatsApp de cliente em itens no sistema da A3M (https://a3m-sistema.vercel.app): tarefas da cliente, tarefas da equipe, dúvidas e decisões. Nada é gravado sem a confirmação de quem pediu.
+
+Há dois pontos de partida:
+- **Material aqui no chat** ("manda pro CRM A3M"): siga do passo 1 ao 7.
+- **Entradas guardadas no sistema** ("organiza as entradas pendentes"): a equipe colou a conversa na tela Entrada e ela ficou aguardando. Siga a seção "Entradas pendentes" no fim.
 
 O sistema usa o banco Supabase do projeto `grfscxkrowrrhyffrwse`. Todas as consultas abaixo rodam com a ferramenta de SQL do conector do Supabase (execute_sql). Se o conector do Supabase não estiver disponível, diga que é preciso conectá-lo e pare.
 
@@ -13,7 +17,7 @@ O sistema usa o banco Supabase do projeto `grfscxkrowrrhyffrwse`. Todas as consu
 
 - Texto colado ou arquivo .txt: use como está.
 - PDF ou documento de transcrição: leia o texto.
-- Áudio: se houver um shell com Python, transcreva localmente (por exemplo com whisper, idioma pt) e marque cada trecho com o tempo [mm:ss]. Se não der para transcrever aqui, peça para subir o áudio direto na tela Entrada do sistema, que transcreve sozinha.
+- Áudio: se houver um shell com Python, transcreva localmente (por exemplo com whisper, idioma pt) e marque cada trecho com o tempo [mm:ss]. Se não der para transcrever aqui, peça a transcrição em texto.
 
 ## 2. Descobrir o cliente
 
@@ -103,3 +107,35 @@ Diga em poucas linhas o que entrou e onde:
 Termine com o endereço da entrada: https://a3m-sistema.vercel.app/app/entrada/<ENTRADA_ID>
 
 Se o material tiver tarefa da cliente marcada para o link, sugira avisar a cliente no WhatsApp que o link foi atualizado.
+
+## Entradas pendentes
+
+1. Liste o que está aguardando:
+
+```sql
+select e.id, e.cliente_id, c.nome as cliente, e.tipo, e.autor_nome, e.criado_em, length(e.conteudo) as tamanho
+from entradas e join clientes c on c.id = e.cliente_id
+where e.situacao = 'aguardando' order by e.criado_em;
+```
+
+Se não houver nenhuma, diga isso e pare. Se houver várias, diga quantas e de quais clientes, e trate uma por vez.
+
+2. Para cada uma, leia o material com `select conteudo from entradas where id = '<ENTRADA_ID>';` e siga os passos 3, 4 e 5 com o cliente dela.
+
+3. Confirmado, grave os itens na própria entrada (sem criar outra):
+
+```sql
+update entradas set titulo = $q$<rótulo curto>$q$, resumo = $q$<resumo>$q$, situacao = 'pronta' where id = '<ENTRADA_ID>';
+
+insert into itens_entrada (entrada_id, tipo, texto, meta, trecho, prazo, responsavel, demanda_id, vai_para_link, ordem)
+select '<ENTRADA_ID>', v.tipo::tipo_item_entrada, v.texto, v.meta, v.trecho, v.prazo::date, v.responsavel, v.demanda_id::uuid, v.link, v.ordem
+from (values
+  ('tarefa_cliente', $q$Mandar 6 fotos do espaço$q$, '', $q$[00:41]$q$, '2026-12-18', '', null, true, 1)
+) as v(tipo, texto, meta, trecho, prazo, responsavel, demanda_id, link, ordem);
+
+select aplicar_entrada('<ENTRADA_ID>', $q$<nome de quem pediu, ou Claude>$q$);
+```
+
+Se a pessoa preferir conferir no sistema antes de lançar, pule o `aplicar_entrada`: a entrada fica "Para revisar" e alguém aplica pela tela.
+
+4. Responda como no passo 7, com o endereço de cada entrada.

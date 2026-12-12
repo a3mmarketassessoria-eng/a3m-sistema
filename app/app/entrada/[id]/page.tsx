@@ -49,6 +49,14 @@ export default async function EntradaAberta({ params, searchParams }: { params: 
       {ok && <p className="nota nota-ok">Pronto. Tarefas da cliente estão na aba Gestão (e no link, as marcadas). Tarefas da A3M entraram no quadro de Operação.</p>}
 
       {e.situacao === 'processando' && <p className="nota">Ainda processando. Atualize a página em alguns segundos.</p>}
+      {e.situacao === 'aguardando' && (
+        <div className="painel">
+          <p className="nota">Guardada. Para organizar, abra o Claude e diga: <strong>organiza as entradas pendentes do CRM A3M</strong>. Os itens aparecem aqui para conferir.</p>
+          <div className="acoes-linha">
+            <form action={excluirEntrada}><input type="hidden" name="id" value={id} /><button className="btn">Excluir entrada</button></form>
+          </div>
+        </div>
+      )}
       {e.situacao === 'erro' && (
         <div className="painel">
           <p className="erro">{e.erro || 'Algo deu errado.'}</p>
