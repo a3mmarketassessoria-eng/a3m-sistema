@@ -9,7 +9,7 @@ import { capaDoVideo } from '@/lib/capa'
 
 // modo 'material': vídeo ou imagens que a cliente vai aprovar (cada envio vira uma versão)
 // modo 'capa': só a capa do conteúdo, separada do material
-type Props = { demandaId: string; clienteId: string; modo?: 'material' | 'capa'; rotulo?: string }
+type Props = { demandaId: string; clienteId: string; modo?: 'material' | 'capa'; rotulo?: string; aceita?: 'video' | 'imagem' | 'ambos'; multiplos?: boolean; dica?: string }
 
 type Preparado = { arquivo: File; tipo: 'video' | 'imagem'; capa: Blob | null; capaUrl: string | null; aviso: string | null }
 
@@ -37,7 +37,7 @@ function enviar(arquivo: Blob, caminho: string, tipo: string, token: string, aoP
   })
 }
 
-export default function EnviarMidia({ demandaId, clienteId, modo = 'material', rotulo }: Props) {
+export default function EnviarMidia({ demandaId, clienteId, modo = 'material', rotulo, aceita = 'ambos', multiplos = true, dica }: Props) {
   const ehCapa = modo === 'capa'
   const router = useRouter()
   const entrada = useRef<HTMLInputElement>(null)
@@ -51,10 +51,16 @@ export default function EnviarMidia({ demandaId, clienteId, modo = 'material', r
     setErro('')
     setPreparando(true)
     const novos: Preparado[] = []
-    for (const arquivo of Array.from(lista).slice(0, ehCapa ? 1 : 20)) {
+    // A ordem dos slides/telas segue o nome do arquivo (01, 02, 03...).
+    const ordenados = Array.from(lista).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }))
+    for (const arquivo of ordenados.slice(0, ehCapa || !multiplos ? 1 : 20)) {
       const tipo = arquivo.type.startsWith('video/') ? 'video' : 'imagem'
       if (ehCapa && tipo !== 'imagem') {
         setErro('A capa precisa ser uma imagem (JPG ou PNG).')
+        continue
+      }
+      if (!ehCapa && aceita !== 'ambos' && tipo !== aceita) {
+        setErro(aceita === 'video' ? 'Aqui entra o vídeo (MP4 ou MOV).' : 'Aqui entram imagens (JPG ou PNG).')
         continue
       }
       if (tipo === 'video') {
@@ -122,8 +128,8 @@ export default function EnviarMidia({ demandaId, clienteId, modo = 'material', r
       <input
         ref={entrada}
         type="file"
-        accept={ehCapa ? 'image/*' : 'video/*,image/*'}
-        multiple={!ehCapa}
+        accept={ehCapa || aceita === 'imagem' ? 'image/*' : aceita === 'video' ? 'video/*' : 'video/*,image/*'}
+        multiple={!ehCapa && multiplos}
         hidden
         onChange={(e) => escolher(e.target.files)}
       />
@@ -136,6 +142,7 @@ export default function EnviarMidia({ demandaId, clienteId, modo = 'material', r
         <div className="enviar-lista">
           {itens.map((it, i) => (
             <div key={i} className="enviar-item">
+              {itens.length > 1 && <span className="enviar-ordem">{i + 1}</span>}
               {it.capaUrl ? <img src={it.capaUrl} alt="" className="enviar-capa" /> : <div className="enviar-capa vazia">Sem capa</div>}
               <div className="enviar-info">
                 <strong>{it.arquivo.name}</strong>
@@ -158,6 +165,7 @@ export default function EnviarMidia({ demandaId, clienteId, modo = 'material', r
           )}
         </div>
       )}
+      {dica && itens.length === 0 && <p className="enviar-dica">{dica}</p>}
       {erro && <p className="erro">{erro}</p>}
     </div>
   )

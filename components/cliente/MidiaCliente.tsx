@@ -5,7 +5,7 @@ type M = { id: string; tipo: 'video' | 'imagem'; url: string | null; capa: strin
 
 // Vídeo: player nativo do celular (toca em tela cheia no iPhone e no Android).
 // Imagens: carrossel que desliza com o dedo, como no Instagram.
-export default function MidiaCliente({ midias, compacto = false }: { midias: M[]; compacto?: boolean }) {
+export default function MidiaCliente({ midias, compacto = false, proporcao, primeiro }: { midias: M[]; compacto?: boolean; proporcao?: string; primeiro?: string }) {
   const trilho = useRef<HTMLDivElement>(null)
   const [atual, setAtual] = useState(0)
 
@@ -19,7 +19,10 @@ export default function MidiaCliente({ midias, compacto = false }: { midias: M[]
   }
 
   return (
-    <div className="c-carrossel">
+    <div className={`c-carrossel${proporcao && proporcao !== 'auto' ? ' c-carrossel-fixo' : ''}`} style={proporcao && proporcao !== 'auto' ? { ['--proporcao' as string]: proporcao } : undefined}>
+      {midias.length > 1 && (
+        <span className="c-contador">{atual + 1} de {midias.length}{atual === 0 && primeiro ? ` · ${primeiro}` : ''}</span>
+      )}
       <div
         ref={trilho}
         className="c-carrossel-trilho"

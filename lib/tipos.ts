@@ -182,3 +182,35 @@ export function nomeResponsavel(d: { responsavel_id: string | null; responsavel_
   if (d.responsavel_id) return pessoas.get(d.responsavel_id) ?? ''
   return d.responsavel_externo ?? ''
 }
+
+// Como o material aparece e sobe em cada tipo de conteúdo (card interno e link da cliente).
+export type LayoutFormato = {
+  capaSeparada: boolean // só o Reels tem capa à parte; nos outros a capa é o primeiro item
+  aceita: 'video' | 'imagem' | 'ambos'
+  multiplos: boolean
+  proporcao: string // CSS aspect-ratio
+  rotulo: string
+  vazio: string
+  botao: string
+  dica: string
+  primeiro?: string // rótulo do primeiro item (ex.: capa do carrossel)
+}
+const LAYOUT_OUTRO: LayoutFormato = {
+  capaSeparada: false, aceita: 'ambos', multiplos: true, proporcao: 'auto', rotulo: 'Arquivos', vazio: 'Nenhum arquivo ainda',
+  botao: 'Subir arquivos', dica: 'Thumb, banner ou capa de página, já no tamanho final.',
+}
+export const LAYOUT: Record<Formato, LayoutFormato> = {
+  reels: { capaSeparada: true, aceita: 'video', multiplos: false, proporcao: '9 / 16', rotulo: 'Vídeo', vazio: 'Nenhum vídeo ainda', botao: 'Subir vídeo', dica: '' },
+  carrossel: {
+    capaSeparada: false, aceita: 'imagem', multiplos: true, proporcao: '4 / 5', rotulo: 'Slides do carrossel', vazio: 'Nenhum slide ainda',
+    botao: 'Subir slides', dica: 'Selecione todos os slides de uma vez. A ordem segue o nome do arquivo (01, 02, 03...). O primeiro slide é a capa.', primeiro: 'capa',
+  },
+  post: { capaSeparada: false, aceita: 'imagem', multiplos: false, proporcao: '4 / 5', rotulo: 'Arte do post', vazio: 'Nenhuma arte ainda', botao: 'Subir arte', dica: 'Uma imagem no formato do feed (4:5 ou 1:1).' },
+  stories: {
+    capaSeparada: false, aceita: 'ambos', multiplos: true, proporcao: '9 / 16', rotulo: 'Telas dos stories', vazio: 'Nenhuma tela ainda',
+    botao: 'Subir telas', dica: 'Imagens ou vídeos verticais (9:16). A ordem segue o nome do arquivo.',
+  },
+  outro: LAYOUT_OUTRO,
+  arte: LAYOUT_OUTRO,
+}
+export const layoutDe = (f: Formato) => LAYOUT[f] ?? LAYOUT_OUTRO

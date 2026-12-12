@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabaseServidor } from '@/lib/supabase/server'
-import { FORMATOS, PRIORIDADES, dataComDia, formatoOpcao, quando, statusInfo, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
+import { FORMATOS, PRIORIDADES, dataComDia, formatoNome, formatoOpcao, layoutDe, quando, statusInfo, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
 import { comentar, salvarDemanda } from '../../actions'
 import EnviarMidia from '@/components/EnviarMidia'
 import StatusEtapa from '@/components/StatusEtapa'
@@ -29,6 +29,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
   const capaAuto = video?.capa_caminho ?? null
   const capaUrl = url(d.capa_caminho ?? capaAuto)
   const st = statusInfo(d.status)
+  const lay = layoutDe(d.formato)
   const responsavel = equipe?.find((p) => p.id === d.responsavel_id)?.nome ?? (d.responsavel_externo ? `${d.responsavel_externo} (ClickUp)` : null)
 
   return (
@@ -78,27 +79,58 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
           </nav>
 
           <section className="bloco">
-            <h2>Material para a cliente</h2>
-            <div className="material">
-              <div className="material-coluna">
-                <span className="material-rotulo">Capa{!d.capa_caminho && capaAuto ? ' · tirada do vídeo' : ''}</span>
-                {capaUrl ? <img src={capaUrl} alt="Capa" className="material-capa" /> : <div className="material-vazio">Sem capa ainda</div>}
-                <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} modo="capa" rotulo={d.capa_caminho ? 'Trocar capa' : 'Subir capa'} />
+            <div className="bloco-topo">
+              <h2>Material para a cliente</h2>
+              <span className="contagem">{formatoNome(d.formato)}{lista[0] ? ` · versão ${lista[0].versao}` : ''}</span>
+            </div>
+            {lay.capaSeparada ? (
+              <div className="material">
+                <div className="material-coluna">
+                  <span className="material-rotulo">Capa{!d.capa_caminho && capaAuto ? ' · tirada do vídeo' : ''}</span>
+                  {capaUrl ? <img src={capaUrl} alt="Capa" className="material-capa" /> : <div className="material-vazio">Sem capa ainda</div>}
+                  <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} modo="capa" rotulo={d.capa_caminho ? 'Trocar capa' : 'Subir capa'} />
+                </div>
+                <div className="material-coluna">
+                  <span className="material-rotulo">{lay.rotulo}</span>
+                  {video ? (
+                    <video src={url(video.caminho) ?? undefined} poster={capaUrl ?? undefined} controls playsInline preload="metadata" className="material-capa" />
+                  ) : lista.length > 0 ? (
+                    <div className="galeria">{lista.map((m) => <img key={m.id} src={url(m.caminho) ?? undefined} alt="" className="galeria-item" />)}</div>
+                  ) : (
+                    <div className="material-vazio">{lay.vazio}</div>
+                  )}
+                  <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} aceita={lay.aceita} multiplos={lay.multiplos} rotulo={lista.length ? 'Enviar nova versão do vídeo' : lay.botao} />
+                </div>
               </div>
+            ) : (
               <div className="material-coluna">
-                <span className="material-rotulo">{video ? 'Vídeo' : lista.length > 1 ? `Imagens (${lista.length})` : 'Material'}{lista[0] ? ` · versão ${lista[0].versao}` : ''}</span>
-                {video ? (
-                  <video src={url(video.caminho) ?? undefined} poster={capaUrl ?? undefined} controls playsInline preload="metadata" className="material-capa" />
-                ) : lista.length > 0 ? (
-                  <div className="galeria">
-                    {lista.map((m) => <img key={m.id} src={url(m.caminho) ?? undefined} alt="" className="galeria-item" />)}
+                <span className="material-rotulo">{lay.rotulo}{lista.length > 1 ? ` (${lista.length})` : ''}</span>
+                {lista.length > 0 ? (
+                  <div className={`slides ${lay.proporcao === 'auto' ? 'slides-livre' : ''}`} style={{ ['--proporcao' as string]: lay.proporcao }}>
+                    {lista.map((m, i) => (
+                      <figure key={m.id} className="slide">
+                        {m.tipo === 'video' ? (
+                          <video src={url(m.caminho) ?? undefined} poster={url(m.capa_caminho) ?? undefined} controls playsInline preload="metadata" />
+                        ) : (
+                          <img src={url(m.caminho) ?? undefined} alt={`Item ${i + 1}`} />
+                        )}
+                        {lista.length > 1 && <figcaption>{i + 1}{i === 0 && lay.primeiro ? ` · ${lay.primeiro}` : ''}</figcaption>}
+                      </figure>
+                    ))}
                   </div>
                 ) : (
-                  <div className="material-vazio">Nenhum material ainda</div>
+                  <div className="material-vazio" style={{ aspectRatio: lay.proporcao === 'auto' ? '16 / 9' : lay.proporcao }}>{lay.vazio}</div>
                 )}
-                <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} rotulo={lista.length ? 'Enviar nova versão' : 'Subir vídeo ou imagens'} />
+                <EnviarMidia
+                  demandaId={d.id}
+                  clienteId={d.cliente_id}
+                  aceita={lay.aceita}
+                  multiplos={lay.multiplos}
+                  dica={lay.dica}
+                  rotulo={lista.length ? (lay.multiplos ? 'Enviar nova versão (todos os itens de novo)' : 'Enviar nova versão') : lay.botao}
+                />
               </div>
-            </div>
+            )}
           </section>
 
           <section className="bloco">

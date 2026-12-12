@@ -1,6 +1,6 @@
 import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import type { Cliente, Comentario, Demanda, Midia } from '@/lib/tipos'
+import { layoutDe, type Cliente, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
 
 // Tudo que o link da cliente lê passa por aqui: primeiro valida o token,
 // depois busca só o que é dela e só o que está marcado como visível.
@@ -49,7 +49,7 @@ export async function painelCliente(cliente: Cliente) {
     : { data: [] }
   const capaDe = new Map<string, string | null>()
   // Capa própria da demanda vem primeiro; sem ela, usa a capa tirada do vídeo ou a primeira imagem.
-  for (const d of aprovar) if (d.capa_caminho) capaDe.set(d.id, d.capa_caminho)
+  for (const d of aprovar) if (d.capa_caminho && layoutDe(d.formato).capaSeparada) capaDe.set(d.id, d.capa_caminho)
   for (const m of (midias ?? []) as Midia[]) {
     if (!capaDe.has(m.demanda_id)) capaDe.set(m.demanda_id, m.tipo === 'video' ? m.capa_caminho : m.caminho)
   }
@@ -74,7 +74,7 @@ export async function demandaDaCliente(cliente: Cliente, id: string) {
   const urls = await assinar([...lista.flatMap((m) => [m.caminho, m.capa_caminho]), d.capa_caminho])
   return {
     demanda: d,
-    capa: d.capa_caminho ? urls.get(d.capa_caminho) ?? null : null,
+    capa: d.capa_caminho && layoutDe(d.formato).capaSeparada ? urls.get(d.capa_caminho) ?? null : null,
     midias: lista.map((m) => ({ id: m.id, tipo: m.tipo, url: urls.get(m.caminho) ?? null, capa: m.capa_caminho ? urls.get(m.capa_caminho) ?? null : null })),
     conversa: (conversa ?? []) as Comentario[],
   }

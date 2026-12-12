@@ -346,3 +346,15 @@ label.check input { width: auto; }
 .entrada-modos.dois { grid-template-columns: repeat(2, 1fr); }
 .filtro-formato { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .filtro-rotulo { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5A6352; }
+
+/* Material por tipo de conteúdo */
+.slides { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+.slide { margin: 0; flex: 0 0 auto; width: 220px; display: flex; flex-direction: column; gap: 6px; scroll-snap-align: start; }
+.slide img, .slide video { width: 100%; aspect-ratio: var(--proporcao, 4 / 5); object-fit: cover; border-radius: 12px; background: #0D0E10; }
+.slides-livre .slide { width: 320px; }
+.slides-livre .slide img, .slides-livre .slide video { aspect-ratio: auto; max-height: 320px; object-fit: contain; }
+.slide figcaption { font-size: 12px; font-weight: 700; color: #5A6352; }
+.enviar-dica { margin: 0; font-size: 12px; color: #5A6352; }
+.enviar-ordem { min-width: 24px; height: 24px; border-radius: 50%; background: #0A2516; color: #F3F4EE; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.c-contador { align-self: flex-end; font-size: 12px; font-weight: 700; opacity: 0.7; }
+.c-carrossel-fixo .c-carrossel-trilho > * { aspect-ratio: var(--proporcao); object-fit: cover; max-height: none; }
