@@ -35,7 +35,6 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
     <div className="pagina">
       <nav className="migalhas">
         <Link href={`/app/clientes/${d.cliente_id}`}>{cliente?.nome}</Link> / <span>Demanda</span>
-        {d.clickup_id && <> · <a href={`https://app.clickup.com/t/${d.clickup_id}`} target="_blank" rel="noreferrer">ver no ClickUp</a></>}
       </nav>
       <div className="card-aberto">
         <article className="painel card-principal">
@@ -56,7 +55,6 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
               { rotulo: 'Material cru', url: d.link_cru },
               { rotulo: 'Material editado', url: d.link_editado },
               { rotulo: 'Referência', url: d.referencia.startsWith('http') || d.referencia.startsWith('www') ? d.referencia : '' },
-              { rotulo: 'ClickUp', url: d.clickup_id ? `https://app.clickup.com/t/${d.clickup_id}` : '' },
             ].map((l) =>
               l.url ? (
                 <a key={l.rotulo} href={l.url.startsWith('http') ? l.url : `https://${l.url}`} target="_blank" rel="noreferrer" className="link-rapido">
@@ -64,17 +62,20 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                   {l.rotulo}
                 </a>
               ) : (
-                l.rotulo !== 'ClickUp' && <span key={l.rotulo} className="link-rapido vazio">{l.rotulo}: sem link</span>
+                <span key={l.rotulo} className="link-rapido vazio">{l.rotulo}: sem link</span>
               ),
             )}
+            <details className="editar-links">
+              <summary>Editar links</summary>
+              <form action={salvarDemanda} className="form-links">
+                <input type="hidden" name="id" value={d.id} />
+                <label>Material cru (Drive)<input type="url" name="link_cru" defaultValue={d.link_cru} placeholder="https://drive.google.com/..." /></label>
+                <label>Material editado (Drive)<input type="url" name="link_editado" defaultValue={d.link_editado} placeholder="https://drive.google.com/..." /></label>
+                <label>Referência<input name="referencia" defaultValue={d.referencia} /></label>
+                <BotaoSalvar />
+              </form>
+            </details>
           </nav>
-
-          {d.brief && (
-            <section className="bloco">
-              <h2>Brief</h2>
-              <p className="brief-leitura"><TextoComLinks texto={d.brief} /></p>
-            </section>
-          )}
 
           <section className="bloco">
             <h2>Material para a cliente</h2>
@@ -100,7 +101,23 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             </div>
           </section>
 
+          <section className="bloco">
+            <div className="bloco-topo">
+              <h2>Brief</h2>
+            </div>
+            {d.brief ? <p className="brief-leitura"><TextoComLinks texto={d.brief} /></p> : <p className="vazio-texto">Sem brief ainda.</p>}
+            <details className="editar-brief">
+              <summary>{d.brief ? 'Editar brief' : 'Escrever brief'}</summary>
+              <form action={salvarDemanda} className="form-brief">
+                <input type="hidden" name="id" value={d.id} />
+                <textarea name="brief" rows={18} defaultValue={d.brief} aria-label="Brief" />
+                <BotaoSalvar />
+              </form>
+            </details>
+          </section>
+
           <form action={salvarDemanda} className="form-card">
+            <input type="hidden" name="_gerais" value="1" />
             <input type="hidden" name="id" value={d.id} />
             <label className="largo">Título<input name="titulo" defaultValue={d.titulo} required /></label>
             <label>Formato<select name="formato" defaultValue={d.formato === 'arte' ? 'outro' : d.formato}>{FORMATOS.map((f) => <option key={f.id} value={f.id}>{formatoOpcao(f)}</option>)}</select></label>
@@ -108,11 +125,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             <label>Responsável<select name="responsavel_id" defaultValue={d.responsavel_id ?? ''}><option value="">Ninguém</option>{(equipe ?? []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
             <label>Entrega<input type="date" name="entrega" defaultValue={d.entrega ?? ''} /></label>
             <label>Vai ao ar em<input type="datetime-local" name="data_publicacao" defaultValue={d.data_publicacao ? d.data_publicacao.slice(0, 16) : ''} /></label>
-            <label className="largo">Brief (editar)<textarea name="brief" rows={4} defaultValue={d.brief} /></label>
-            <label>Link do material cru (Drive)<input type="url" name="link_cru" defaultValue={d.link_cru} placeholder="https://drive.google.com/..." /></label>
-            <label>Link do material editado (Drive)<input type="url" name="link_editado" defaultValue={d.link_editado} placeholder="https://drive.google.com/..." /></label>
             <label className="largo">Roteiro<textarea name="roteiro" rows={4} defaultValue={d.roteiro} /></label>
-            <label className="largo">Referência<input name="referencia" defaultValue={d.referencia} /></label>
             <label className="largo">Legenda (a cliente vê na aprovação)<textarea name="legenda" rows={4} defaultValue={d.legenda} /></label>
             <label className="check"><input type="checkbox" name="alteracao" defaultChecked={d.tags.includes('alteracao')} /> Tag Alteração</label>
             <label className="check"><input type="checkbox" name="visivel_cliente" defaultChecked={d.visivel_cliente} /> Aparece no link da cliente</label>

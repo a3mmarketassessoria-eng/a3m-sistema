@@ -284,3 +284,13 @@ label.check input { width: auto; }
 .link-rapido.vazio { background: #F3F4EE; color: #5A6352; font-weight: 500; border: 1px dashed #D5D9CC; }
 .link-texto { color: #3F5A2E; text-decoration: underline; word-break: break-all; }
 .brief-leitura { margin: 0; font-size: 13px; line-height: 1.6; white-space: pre-line; background: #F8F9F4; border-radius: 10px; padding: 12px 14px; }
+.editar-links { display: inline-flex; flex-direction: column; }
+.editar-links summary, .editar-brief summary { list-style: none; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 10px; border: 1px solid #D5D9CC; background: #FFFFFF; color: #0A2516; font-size: 13px; font-weight: 600; width: fit-content; }
+.editar-links summary::-webkit-details-marker, .editar-brief summary::-webkit-details-marker { display: none; }
+.editar-links[open] { flex-basis: 100%; }
+.form-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; align-items: end; margin-top: 10px; padding: 14px; border-radius: 12px; background: #F8F9F4; }
+.form-links label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #5A6352; }
+.form-brief { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.form-brief textarea { width: 100%; min-height: 360px; font: 13px/1.6 'Montserrat', sans-serif; padding: 12px 14px; border-radius: 10px; border: 1px solid #D5D9CC; resize: vertical; }
+.brief-leitura { font-size: 14px; }
+.vazio-texto { margin: 0; font-size: 13px; color: #5A6352; }

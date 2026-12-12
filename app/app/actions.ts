@@ -52,26 +52,18 @@ export async function criarDemanda(form: FormData) {
 export async function salvarDemanda(form: FormData) {
   const { supabase } = await equipe()
   const id = texto(form, 'id')
-  const tags = form.get('alteracao') === 'on' ? ['alteracao'] : []
-  const { error } = await supabase
-    .from('demandas')
-    .update({
-      titulo: texto(form, 'titulo'),
-      formato: texto(form, 'formato'),
-      prioridade: texto(form, 'prioridade'),
-      responsavel_id: texto(form, 'responsavel_id') || null,
-      entrega: texto(form, 'entrega') || null,
-      data_publicacao: texto(form, 'data_publicacao') ? new Date(texto(form, 'data_publicacao')).toISOString() : null,
-      brief: texto(form, 'brief'),
-      legenda: texto(form, 'legenda'),
-      link_cru: texto(form, 'link_cru'),
-      link_editado: texto(form, 'link_editado'),
-      roteiro: texto(form, 'roteiro'),
-      referencia: texto(form, 'referencia'),
-      visivel_cliente: form.get('visivel_cliente') === 'on',
-      tags,
-    })
-    .eq('id', id)
+  // Cada formulário do card manda só os seus campos; o que não veio fica como está.
+  const dados: Record<string, unknown> = {}
+  const campos = ['titulo', 'formato', 'prioridade', 'brief', 'legenda', 'link_cru', 'link_editado', 'roteiro', 'referencia'] as const
+  for (const c of campos) if (form.has(c)) dados[c] = texto(form, c)
+  if (form.has('responsavel_id')) dados.responsavel_id = texto(form, 'responsavel_id') || null
+  if (form.has('entrega')) dados.entrega = texto(form, 'entrega') || null
+  if (form.has('data_publicacao')) dados.data_publicacao = texto(form, 'data_publicacao') ? new Date(texto(form, 'data_publicacao')).toISOString() : null
+  if (form.has('_gerais')) {
+    dados.visivel_cliente = form.get('visivel_cliente') === 'on'
+    dados.tags = form.get('alteracao') === 'on' ? ['alteracao'] : []
+  }
+  const { error } = await supabase.from('demandas').update(dados).eq('id', id)
   if (error) throw new Error(error.message)
   revalidatePath(`/app/demandas/${id}`)
 }
