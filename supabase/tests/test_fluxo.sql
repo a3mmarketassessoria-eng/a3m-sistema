@@ -75,4 +75,26 @@ reset role; set role authenticated; set request.jwt.claim.sub = '00000000-0000-0
 do $$ begin perform cliente_marcar_tarefa('tok-isabelle','00000000-0000-0000-0000-0000000000a1', false); raise exception 'logado sem perfil não deveria executar';
 exception when insufficient_privilege then null; end $$;
 reset role;
+-- 10. entrada de áudio: equipe aplica os itens
+reset role; set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+insert into entradas (id, cliente_id, tipo, conteudo, resumo) values ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000c1','audio','x','resumo');
+insert into itens_entrada (entrada_id, tipo, texto, meta, vai_para_link, prazo, responsavel, ordem, demanda_id, descartado) values
+ ('00000000-0000-0000-0000-0000000000e1','tarefa_cliente','Mandar fotos','até sexta',true,'2026-12-18','',1,null,false),
+ ('00000000-0000-0000-0000-0000000000e1','tarefa_a3m','Atualizar bio','',false,null,'Emilly',2,null,false),
+ ('00000000-0000-0000-0000-0000000000e1','decisao','CTA vai para o WhatsApp','',true,null,'',3,'00000000-0000-0000-0000-0000000000d1',false),
+ ('00000000-0000-0000-0000-0000000000e1','duvida','Grava sábado?','',false,null,'',4,null,false),
+ ('00000000-0000-0000-0000-0000000000e1','tarefa_a3m','Descartada','',false,null,'',5,null,true);
+do $$ begin
+  assert aplicar_entrada('00000000-0000-0000-0000-0000000000e1','Teste')=4, 'aplica 4';
+  assert (select count(*) from tarefas_cliente where titulo='Mandar fotos' and visivel and prazo='2026-12-18')=1, 'tarefa cliente';
+  assert (select count(*) from demandas where titulo='Atualizar bio' and not visivel_cliente and responsavel_externo='Emilly' and formato='outro')=1, 'demanda interna';
+  assert (select count(*) from comentarios where demanda_id='00000000-0000-0000-0000-0000000000d1' and texto like 'Decisão: CTA%' and not interno)=1, 'decisão no card';
+  assert (select count(*) from demandas where titulo='Descartada')=0, 'descartado não entra';
+  assert aplicar_entrada('00000000-0000-0000-0000-0000000000e1','Teste')=0, 'não duplica';
+  assert (select situacao from entradas where id='00000000-0000-0000-0000-0000000000e1')='aplicada';
+end $$;
+reset role; set role anon;
+do $$ begin perform aplicar_entrada('00000000-0000-0000-0000-0000000000e1'); raise exception 'anon não deveria aplicar';
+exception when insufficient_privilege then null; end $$;
+reset role;
 select 'TODOS OS TESTES PASSARAM' as resultado;
