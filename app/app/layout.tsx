@@ -36,6 +36,7 @@ export default async function LayoutEquipe({ children }: { children: React.React
         <div className="lateral-usuario">
           <span className="avatar">{iniciais(perfil.nome)}</span>
           <span>{perfil.nome}<br /><small>{perfil.papel === 'admin' ? 'Admin' : 'Equipe'}</small></span>
+          <Link href="/redefinir-senha" className="link-discreto">Trocar senha</Link>
           <form action={sair}><button className="link-discreto">Sair</button></form>
         </div>
       </nav>

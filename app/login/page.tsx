@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabaseNavegador } from '@/lib/supabase/browser'
 
@@ -9,6 +10,14 @@ export default function Login() {
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [entrando, setEntrando] = useState(false)
+
+  // Se o link do e-mail de recuperação cair aqui, segue para criar a senha nova.
+  useEffect(() => {
+    const { hash, search } = window.location
+    const code = new URLSearchParams(search).get('code')
+    if (code) window.location.replace(`/auth/confirmar?code=${encodeURIComponent(code)}&next=/redefinir-senha`)
+    else if (hash.includes('type=recovery')) window.location.replace(`/redefinir-senha${hash}`)
+  }, [])
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault()
@@ -36,6 +45,7 @@ export default function Login() {
         </label>
         {erro && <p className="erro">{erro}</p>}
         <button className="btn btn-escuro" disabled={entrando}>{entrando ? 'Entrando...' : 'Entrar'}</button>
+        <Link href="/esqueci" className="link-discreto">Esqueci minha senha</Link>
       </form>
     </main>
   )
