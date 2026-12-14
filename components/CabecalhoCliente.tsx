@@ -4,7 +4,7 @@ import CopiarLink from '@/components/CopiarLink'
 // Topo comum das abas do cliente: nome, fase, link e as abas Operação / Gestão do cliente.
 export default function CabecalhoCliente({ cliente, aba }: {
   cliente: { id: string; nome: string; fase_trilha: string; link_token: string; link_ativo: boolean }
-  aba: 'operacao' | 'gestao'
+  aba: 'operacao' | 'gestao' | 'base'
 }) {
   const link = `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/c/${cliente.link_token}`
   return (
@@ -28,6 +28,7 @@ export default function CabecalhoCliente({ cliente, aba }: {
       <nav className="abas">
         <Link href={`/app/clientes/${cliente.id}`} className={aba === 'operacao' ? 'aba on' : 'aba'}>Operação</Link>
         <Link href={`/app/clientes/${cliente.id}/gestao`} className={aba === 'gestao' ? 'aba on' : 'aba'}>Gestão do cliente</Link>
+        <Link href={`/app/clientes/${cliente.id}/base`} className={aba === 'base' ? 'aba on' : 'aba'}>Base do cliente</Link>
       </nav>
     </>
   )
