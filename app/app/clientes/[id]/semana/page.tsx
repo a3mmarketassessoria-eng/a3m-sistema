@@ -4,6 +4,7 @@ import { supabaseServidor } from '@/lib/supabase/server'
 import CabecalhoCliente from '@/components/CabecalhoCliente'
 import BotaoSalvar from '@/components/BotaoSalvar'
 import CopiarLink from '@/components/CopiarLink'
+import ReviewSemana from '@/components/ReviewSemana'
 import {
   AREAS, STATUS_COMBINADO, dm, hojeLocal, rascunhoReview, rotuloSemana, segundaDe, somarDias, type Combinado,
 } from '@/lib/semana'
@@ -97,7 +98,7 @@ export default async function SemanaCliente({ params, searchParams }: { params: 
           <summary>+ Adicionar</summary>
           <form action={criarCombinado}>
             <input {...oculto} /><input type="hidden" name="semana" value={semana} /><input type="hidden" name="lado" value={lado} />
-            <input name="titulo" placeholder="O que foi combinado" required />
+            <input name="titulo" placeholder={lado === 'a3m' ? 'Como vai aparecer para a cliente (ex.: O roteiro do Reel do vale)' : 'O que foi pedido (ex.: Gravar o Reel do vale)'} required />
             <textarea name="detalhe" rows={2} placeholder="Detalhe (opcional)" />
             <div className="linha-form">
               <select name="area" defaultValue="conteudo">{AREAS.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}</select>
@@ -139,17 +140,22 @@ export default async function SemanaCliente({ params, searchParams }: { params: 
           </form>
         </div>
         {prox.length > 0 && <p className="nota">A parte "para essa semana" usa o que já está combinado na semana de {rotuloSemana(proxima)}.</p>}
-        <form action={salvarReview} className="form-base">
+        <form action={salvarReview} className="form-base review-form">
           <input {...oculto} /><input type="hidden" name="semana" value={semana} />
-          <textarea name="mensagem" rows={14} defaultValue={review?.mensagem || rascunho} />
+          <ReviewSemana rascunho={rascunho} />
           <div className="acoes-linha">
-            <BotaoSalvar texto="Salvar mensagem" />
+            <BotaoSalvar texto="Salvar esta versão" />
             <button className="btn" name="enviada" value="1">Salvar e marcar como enviada</button>
-            {review?.mensagem && <CopiarLink link={review.mensagem} rotulo="Copiar mensagem salva" />}
           </div>
         </form>
-        {review?.enviada_em && <p className="nota">Enviada em {new Date(review.enviada_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.</p>}
-        {!review?.mensagem && <p className="nota">Rascunho montado com os status acima. Ajuste o texto antes de salvar.</p>}
+        <p className="nota">A mensagem é refeita sozinha a cada status que você marca. O que você escrever à mão vale até o próximo clique, então ajuste o texto por último.</p>
+        {review?.mensagem && (
+          <details className="review-salvo">
+            <summary>Versão salva{review.enviada_em ? `, enviada em ${new Date(review.enviada_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}` : ''}</summary>
+            <p className="review-texto">{review.mensagem}</p>
+            <CopiarLink link={review.mensagem} rotulo="Copiar versão salva" />
+          </details>
+        )}
       </section>
     </div>
   )

@@ -416,3 +416,7 @@ label.check input { width: auto; }
 .linha-form { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 8px; }
 .contato-form { display: flex; gap: 6px; }
 .contato-form input { font-size: 12.5px; padding: 6px 10px; border: 1px solid #D5D9CC; border-radius: 8px; }
+.review-form textarea { font: 13.5px/1.6 'Montserrat', sans-serif; padding: 12px 14px; border-radius: 10px; border: 1px solid #D5D9CC; resize: vertical; }
+.review-form > button.btn { align-self: flex-start; }
+.review-salvo summary { cursor: pointer; font-size: 13px; font-weight: 600; margin-top: 8px; }
+.review-texto { white-space: pre-wrap; font-size: 13px; background: #F3F4EE; padding: 12px; border-radius: 10px; }
