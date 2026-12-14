@@ -6,3 +6,4 @@ O CRM é a fonte principal: o que for editado lá deve ser exportado de novo par
 Cada arquivo tem um cabeçalho com categoria, título, ordem e fontes, seguido do conteúdo em markdown.
 
 - `foz-falls/`: cliente de teste (14/12/2026)
+- `isabelle/`: 14/12/2026
