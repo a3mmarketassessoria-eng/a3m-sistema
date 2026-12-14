@@ -420,3 +420,7 @@ label.check input { width: auto; }
 .review-form > button.btn { align-self: flex-start; }
 .review-salvo summary { cursor: pointer; font-size: 13px; font-weight: 600; margin-top: 8px; }
 .review-texto { white-space: pre-wrap; font-size: 13px; background: #F3F4EE; padding: 12px; border-radius: 10px; }
+.norte { border: 1px solid #E3E8D8; border-radius: 10px; padding: 10px 14px; margin: 8px 0 12px; background: #F7F8F3; }
+.norte summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #0A2516; }
+.norte form { margin-top: 10px; }
+.norte input, .norte textarea { font: 13px 'Montserrat', sans-serif; padding: 8px 10px; border: 1px solid #D5D9CC; border-radius: 8px; }

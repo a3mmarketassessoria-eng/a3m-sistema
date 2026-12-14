@@ -79,3 +79,13 @@ export async function salvarContato(form: FormData) {
   await ok(db.from('clientes').update({ contato_nome: t(form, 'contato_nome') }).eq('id', cliente_id))
   atualizar(cliente_id)
 }
+
+export async function salvarNorte(form: FormData) {
+  const db = await equipe()
+  const cliente_id = t(form, 'cliente_id')
+  await ok(db.from('clientes').update({
+    contato_nome: t(form, 'contato_nome'), meta: t(form, 'meta'), meta_porque: t(form, 'meta_porque'),
+    meta_referencia: t(form, 'meta_referencia'), foco_atual: t(form, 'foco_atual'), pergunta_numeros: t(form, 'pergunta_numeros'),
+  }).eq('id', cliente_id))
+  atualizar(cliente_id)
+}

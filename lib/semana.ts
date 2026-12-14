@@ -60,13 +60,17 @@ function descrever(cs: Combinado[]) {
   return juntar(outros)
 }
 
-// Rascunho do review de segunda. Muda sozinho conforme os status:
-// o que a A3M fez vira overview; o que ela fez vira "como foi a resposta?";
-// o que ficou em aberto vira "conseguiu fazer? se não, qual foi a dificuldade?".
+export type Norte = { meta: string; meta_porque: string; meta_referencia: string; foco_atual: string; pergunta_numeros: string }
+const frase = (t: string) => { const x = t.trim(); return x ? (/[.!?]$/.test(x) ? x : `${x}.`) : '' }
+
+// Rascunho do review de segunda, escrito por quem conduz a estratégia.
+// Abre com a meta e o porquê, mostra o que a A3M entregou para chegar lá,
+// pergunta como foi o que ela fez e qual foi a dificuldade no que ficou,
+// e fecha pedindo os números para medir o quanto falta. Muda a cada status.
 export function rascunhoReview(opts: {
-  contato: string; semana: string; daSemana: Combinado[]; abertosAntes: Combinado[]; proxima: Combinado[]
+  contato: string; semana: string; daSemana: Combinado[]; abertosAntes: Combinado[]; proxima: Combinado[]; norte?: Norte
 }) {
-  const { contato, semana, daSemana, abertosAntes, proxima } = opts
+  const { contato, semana, daSemana, abertosAntes, proxima, norte } = opts
   const todos = [...abertosAntes, ...daSemana]
   const a3mFeito = todos.filter((c) => c.lado === 'a3m' && c.status === 'feito')
   const a3mAberto = todos.filter((c) => c.lado === 'a3m' && c.status === 'pendente')
@@ -75,15 +79,22 @@ export function rascunhoReview(opts: {
   const cliFeitoComNota = cliFeito.filter((c) => c.resultado)
   const cliAberto = todos.filter((c) => c.lado === 'cliente' && (c.status === 'pendente' || c.status === 'nao_feito'))
   const cliProx = proxima.filter((c) => c.lado === 'cliente')
+  const temMeta = !!norte?.meta.trim()
 
   const p: string[] = []
-  p.push(`Oi, ${contato || 'tudo bem'}! Bom dia! Passando para fechar a semana de ${rotuloSemana(semana)} e organizar a que está começando.`)
-  if (a3mFeito.length) p.push(`Do nosso lado, a semana entregou ${descrever(a3mFeito)}.${a3mAberto.length ? ` Agora seguimos com ${descrever(a3mAberto)}.` : ''}`)
+  p.push(`Oi, ${contato || 'tudo bem'}! Bom dia! Passando para fechar a semana de ${rotuloSemana(semana)} e olhar para a que está começando.`)
+  if (temMeta) {
+    const ref = norte!.meta_referencia.trim() || 'no nosso planejamento'
+    p.push(`Retomando o que a gente desenhou ${ref}: a meta é ${norte!.meta.trim().replace(/\.$/, '')}. ${frase(norte!.meta_porque)}`.trim())
+  }
+  if (norte?.foco_atual.trim()) p.push(frase(norte.foco_atual))
+  if (a3mFeito.length) p.push(`Para isso andar, do nosso lado a semana entregou ${descrever(a3mFeito)}.${a3mAberto.length ? ` Agora seguimos com ${descrever(a3mAberto)}.` : ''}`)
   else if (a3mAberto.length) p.push(`Do nosso lado, seguimos com ${descrever(a3mAberto)}.`)
-  for (const c of cliFeitoComNota) p.push(`Sobre ${minusc(c.titulo)}, anotei aqui: ${c.resultado.replace(/\.?$/, '.')}`)
-  if (cliFeitoSemNota.length) p.push(`Vi que você fez ${descrever(cliFeitoSemNota)}. Como foi a resposta? Me conta o que as clientes falaram.`)
-  if (cliAberto.length) p.push(`Ficou em aberto ${descrever(cliAberto)}. Você conseguiu fazer? Se sim, me conta como foi a resposta. Se não, me fala qual foi a dificuldade, que a gente acha um jeito junto.`)
-  if (cliProx.length) p.push(`Para essa semana, o que precisamos de você: ${descrever(cliProx)}.`)
+  for (const c of cliFeitoComNota) p.push(`Sobre ${minusc(c.titulo)}, anotei aqui: ${frase(c.resultado)}`)
+  if (cliFeitoSemNota.length) p.push(`Do seu lado, saiu da lista: ${descrever(cliFeitoSemNota)}. Como foi a resposta? Me conta o que as clientes falaram, porque é isso que mostra o que está funcionando.`)
+  if (cliAberto.length) p.push(`Ficou em aberto: ${descrever(cliAberto)}. Você conseguiu fazer? Se sim, me conta como foi a resposta. Se não, me fala qual foi a dificuldade.${temMeta ? ' São essas ações que aproximam a gente da meta, então vale destravar junto.' : ' A gente acha um jeito junto.'}`)
+  if (cliProx.length) p.push(`Para essa semana, o que mais pesa do seu lado: ${descrever(cliProx)}.`)
+  if (norte?.pergunta_numeros.trim()) p.push(frase(norte.pergunta_numeros))
   p.push('Qualquer dúvida, me chama!')
   return p.join('\n\n')
 }

@@ -9,7 +9,7 @@ import {
   AREAS, STATUS_COMBINADO, dm, hojeLocal, rascunhoReview, rotuloSemana, segundaDe, somarDias, type Combinado,
 } from '@/lib/semana'
 import {
-  apagarCombinado, criarCombinado, mudarStatusCombinado, salvarContato, salvarResultado, salvarReview,
+  apagarCombinado, criarCombinado, mudarStatusCombinado, salvarNorte, salvarResultado, salvarReview,
 } from '../../../semana-actions'
 
 export default async function SemanaCliente({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ s?: string }> }) {
@@ -34,7 +34,7 @@ export default async function SemanaCliente({ params, searchParams }: { params: 
   const lista = (daSemana ?? []) as Combinado[]
   const antes = (abertosAntes ?? []) as Combinado[]
   const prox = (daProxima ?? []) as Combinado[]
-  const rascunho = rascunhoReview({ contato: cliente.contato_nome, semana, daSemana: lista, abertosAntes: antes, proxima: prox })
+  const rascunho = rascunhoReview({ contato: cliente.contato_nome, semana, daSemana: lista, abertosAntes: antes, proxima: prox, norte: cliente })
   const base = `/app/clientes/${id}/semana`
   const oculto = { type: 'hidden' as const, name: 'cliente_id', value: id }
 
@@ -131,14 +131,22 @@ export default async function SemanaCliente({ params, searchParams }: { params: 
       </div>
 
       <section className="painel bloco">
-        <div className="bloco-topo">
-          <h2>Review da semana <small>mensagem de segunda para a cliente</small></h2>
-          <form action={salvarContato} className="contato-form">
+        <h2>Review da semana <small>mensagem de segunda, com a visão estratégica</small></h2>
+        <details className="norte" open={!cliente.meta}>
+          <summary>Norte da conta: meta, porquê e foco do momento{cliente.meta ? '' : ' (preencha para a mensagem abrir pela estratégia)'}</summary>
+          <form action={salvarNorte} className="form-base">
             <input {...oculto} />
-            <input name="contato_nome" defaultValue={cliente.contato_nome} placeholder="Nome de quem recebe" />
-            <button className="btn btn-mini">Salvar nome</button>
+            <div className="form-base-linha">
+              <label>Nome de quem recebe<input name="contato_nome" defaultValue={cliente.contato_nome} placeholder="Isabelle" /></label>
+              <label>Onde combinamos<input name="meta_referencia" defaultValue={cliente.meta_referencia} placeholder="no planejamento de 2027" /></label>
+            </div>
+            <label>A meta<input name="meta" defaultValue={cliente.meta} placeholder="chegar a R$ 10 mil por mês, de forma estável, em 2027" /></label>
+            <label>Por que essa meta importa<textarea name="meta_porque" rows={2} defaultValue={cliente.meta_porque} placeholder="O que ela destrava para a cliente e qual é o caminho." /></label>
+            <label>Foco do momento<textarea name="foco_atual" rows={2} defaultValue={cliente.foco_atual} placeholder="O passo deste mês rumo à meta." /></label>
+            <label>Pergunta dos números<textarea name="pergunta_numeros" rows={2} defaultValue={cliente.pergunta_numeros} placeholder="O que ela precisa te contar para medir o quanto falta." /></label>
+            <BotaoSalvar texto="Salvar norte da conta" />
           </form>
-        </div>
+        </details>
         {prox.length > 0 && <p className="nota">A parte "para essa semana" usa o que já está combinado na semana de {rotuloSemana(proxima)}.</p>}
         <form action={salvarReview} className="form-base review-form">
           <input {...oculto} /><input type="hidden" name="semana" value={semana} />
