@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { clientePorToken, mesAtual, painelCliente } from '@/lib/cliente'
-import { ETAPAS_CLIENTE, ETAPA_TEXTO, dataComDia, etapaCliente, formatoNome, nomeParaCliente } from '@/lib/tipos'
+import { ETAPAS_CLIENTE, ETAPA_TEXTO, SOBRE_FASE, dataComDia, dividirTexto, etapaCliente, faseEmFoco, formatoNome, nomeParaCliente, statusFaseNome } from '@/lib/tipos'
 import Markdown from '@/components/Markdown'
 import TarefaCliente from '@/components/cliente/TarefaCliente'
 import CopiarMensagem from '@/components/cliente/CopiarMensagem'
@@ -22,20 +22,28 @@ const COR_ETAPA: Record<string, string> = {
   roteiro: 'color-mix(in srgb, var(--c-texto) 22%, white)',
 }
 
-export default async function LinkCliente({ params }: { params: Promise<{ token: string }> }) {
+export default async function LinkCliente({ params, searchParams }: {
+  params: Promise<{ token: string }>; searchParams: Promise<{ fase?: string }>
+}) {
   const { token } = await params
+  const { fase: pedida } = await searchParams
   const cliente = await clientePorToken(token)
   if (!cliente) notFound()
-  const { demandas, aprovar, tarefas, mensagens } = await painelCliente(cliente)
+  const { demandas, aprovar, tarefas, mensagens, fases } = await painelCliente(cliente)
   const mes = mesAtual()
   const doMes = demandas.filter((d) => (d.data_publicacao ?? d.entrega ?? '').startsWith(mes.prefixo))
   const contagem = ETAPAS_CLIENTE.map((e) => ({ ...e, n: doMes.filter((d) => etapaCliente(d.status) === e.id).length }))
   const fazendo = demandas.filter((d) => ['roteiro', 'criacao'].includes(etapaCliente(d.status))).slice(0, 6)
   const pendentes = tarefas.filter((t) => !t.feita)
 
-  // Estratégia: o que vem antes de uma linha com --- fica aberto; o resto, recolhido.
-  const [resumo, ...restoPartes] = (cliente.estrategia ?? '').trim().split(/\n\s*-{3,}\s*\n/)
-  const resto = restoPartes.join('\n\n').trim()
+  // Método Trilha: a fase tocada (ou a que está em foco) abre o objetivo dela.
+  const aberta = fases.find((f) => f.fase === pedida) ?? faseEmFoco(fases)
+  const { resumo, resto } = dividirTexto(aberta.objetivo)
+  const semTexto = aberta.status === 'concluida'
+    ? 'Etapa concluída. Se precisar de alguma atualização, a gente volta nela.'
+    : aberta.status === 'em_andamento'
+      ? 'A gente está trabalhando nesta etapa agora. O plano aparece aqui assim que estiver pronto.'
+      : 'Esta etapa ainda vai começar. Quando a estratégia estiver pronta, ela aparece aqui.'
 
   // Calendário: o que ainda vai ao ar, a partir de hoje, agrupado por mês.
   const hoje = diaSP(new Date())
@@ -59,6 +67,31 @@ export default async function LinkCliente({ params }: { params: Promise<{ token:
       </header>
 
       <div className="c-corpo">
+        <section className="c-bloco c-trilha" id="trilha">
+          <span className="c-rotulo">MÉTODO TRILHA · ONDE VOCÊ ESTÁ</span>
+          <div className="c-fases">
+            {fases.map((f) => (
+              <Link key={f.fase} href={`/c/${token}?fase=${encodeURIComponent(f.fase)}#trilha`} scroll={false}
+                className={`c-fase st-${f.status}${f.fase === aberta.fase ? ' aberta' : ''}`} aria-current={f.fase === aberta.fase ? 'true' : undefined}>
+                <i aria-hidden="true">{f.status === 'concluida' ? '✓' : ''}</i>
+                <span className="c-fase-nome">{f.fase}</span>
+                <span className="c-fase-status">{statusFaseNome(f.status)}</span>
+              </Link>
+            ))}
+          </div>
+          <div className="c-fase-conteudo c-estrategia">
+            <h2>{aberta.fase}</h2>
+            <span className="c-sub">{SOBRE_FASE[aberta.fase].cliente}</span>
+            {resumo ? <Markdown texto={resumo} /> : <p className="c-fase-vazia">{semTexto}</p>}
+            {resto && (
+              <details className="c-mais">
+                <summary>Ver tudo</summary>
+                <Markdown texto={resto} />
+              </details>
+            )}
+          </div>
+        </section>
+
         <section className="c-bloco">
           <div className="c-painel-topo">
             <h2>Seu conteúdo do mês</h2>
@@ -78,19 +111,6 @@ export default async function LinkCliente({ params }: { params: Promise<{ token:
             ))}
           </div>
         </section>
-
-        {resumo && (
-          <section className="c-bloco c-estrategia">
-            <span className="c-rotulo">SUA ESTRATÉGIA</span>
-            <Markdown texto={resumo} />
-            {resto && (
-              <details className="c-mais">
-                <summary>Ver a estratégia completa</summary>
-                <Markdown texto={resto} />
-              </details>
-            )}
-          </section>
-        )}
 
         {pendentes.length > 0 && (
           <section className="c-bloco c-bloco-destaque">

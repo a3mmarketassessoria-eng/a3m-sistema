@@ -21,12 +21,46 @@ async function ok<T extends { error: { message: string } | null }>(p: PromiseLik
   if (error) throw new Error(error.message)
 }
 
-// ---------------------------------------------------------------- cliente e link
-export async function definirFase(form: FormData) {
+// ---------------------------------------------------------------- fases do Método Trilha
+const FASES = ['Posicionamento', 'Presença', 'Conversão', 'Retenção', 'Amplificação']
+const faseValida = (f: string) => (FASES.includes(f) ? f : null)
+
+// O cabeçalho mostra uma fase só: a primeira em andamento (ou a última concluída).
+async function sincronizarFaseAtual(db: Awaited<ReturnType<typeof equipe>>, cliente_id: string) {
+  const { data } = await db.from('fases_cliente').select('fase, status').eq('cliente_id', cliente_id)
+  const lista = FASES.map((f) => ({ fase: f, status: data?.find((x) => x.fase === f)?.status ?? 'a_iniciar' }))
+  const atual = lista.find((x) => x.status === 'em_andamento')?.fase
+    ?? [...lista].reverse().find((x) => x.status === 'concluida')?.fase ?? 'Posicionamento'
+  await ok(db.from('clientes').update({ fase_trilha: atual }).eq('id', cliente_id))
+}
+
+export async function definirStatusFase(form: FormData) {
   const db = await equipe()
-  await ok(db.from('clientes').update({ fase_trilha: t(form, 'fase') }).eq('id', t(form, 'cliente_id')))
+  const cliente_id = t(form, 'cliente_id')
+  const fase = faseValida(t(form, 'fase'))
+  if (!fase) return
+  await ok(db.from('fases_cliente').upsert({ cliente_id, fase, status: t(form, 'status'), atualizado_em: new Date().toISOString() }, { onConflict: 'cliente_id,fase' }))
+  await sincronizarFaseAtual(db, cliente_id)
+  atualizar(cliente_id)
+}
+
+export async function salvarObjetivoFase(form: FormData) {
+  const db = await equipe()
+  const cliente_id = t(form, 'cliente_id')
+  const fase = faseValida(t(form, 'fase'))
+  if (!fase) return
+  const objetivo = String(form.get('objetivo') ?? '').trim()
+  await ok(db.from('fases_cliente').upsert({ cliente_id, fase, objetivo, atualizado_em: new Date().toISOString() }, { onConflict: 'cliente_id,fase' }))
+  atualizar(cliente_id)
+}
+
+export async function moverItemFase(form: FormData) {
+  const db = await equipe()
+  await ok(db.from('itens_gestao').update({ fase: faseValida(t(form, 'fase')) }).eq('id', t(form, 'id')))
   atualizar(t(form, 'cliente_id'))
 }
+
+// ---------------------------------------------------------------- link
 
 export async function alternarLink(form: FormData) {
   const db = await equipe()
@@ -97,6 +131,7 @@ export async function criarItemGestao(form: FormData) {
     titulo: t(form, 'titulo'),
     nota: t(form, 'nota'),
     prazo: t(form, 'prazo') || null,
+    fase: faseValida(t(form, 'fase')),
   }))
   atualizar(t(form, 'cliente_id'))
 }

@@ -1,6 +1,6 @@
 import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { layoutDe, type Cliente, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
+import { completarFases, layoutDe, type Cliente, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
 
 // Tudo que o link da cliente lê passa por aqui: primeiro valida o token,
 // depois busca só o que é dela e só o que está marcado como visível.
@@ -37,10 +37,11 @@ export function mesAtual() {
 
 export async function painelCliente(cliente: Cliente) {
   const db = supabaseAdmin()
-  const [{ data: demandas }, { data: tarefas }, { data: mensagens }] = await Promise.all([
+  const [{ data: demandas }, { data: tarefas }, { data: mensagens }, { data: fases }] = await Promise.all([
     db.from('demandas').select('*').eq('cliente_id', cliente.id).eq('visivel_cliente', true).order('entrega', { ascending: true, nullsFirst: false }),
     db.from('tarefas_cliente').select('*, comentarios_tarefa(id, autor, autor_nome, texto, criado_em)').eq('cliente_id', cliente.id).eq('visivel', true).order('feita').order('prazo', { nullsFirst: false }),
     db.from('mensagens_prontas').select('*').eq('cliente_id', cliente.id).eq('ativa', true).order('criado_em', { ascending: false }),
+    db.from('fases_cliente').select('fase, status, objetivo').eq('cliente_id', cliente.id),
   ])
   const lista = (demandas ?? []) as Demanda[]
   const aprovar = lista.filter((d) => d.status === 'para_aprovacao')
@@ -59,6 +60,7 @@ export async function painelCliente(cliente: Cliente) {
     aprovar: aprovar.map((d) => ({ ...d, capa: urls.get(capaDe.get(d.id) ?? '') ?? null })),
     tarefas: (tarefas ?? []) as (Record<string, unknown> & { id: string; titulo: string; detalhe: string; prazo: string | null; feita: boolean; origem: string; comentarios_tarefa: { id: string; autor: string; autor_nome: string; texto: string; criado_em: string }[] })[],
     mensagens: (mensagens ?? []) as { id: string; contexto: string; texto: string }[],
+    fases: completarFases(fases),
   }
 }
 

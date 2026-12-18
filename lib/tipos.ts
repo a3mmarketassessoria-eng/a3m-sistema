@@ -23,7 +23,6 @@ export type Cliente = {
   cor_destaque: string
   fase_trilha: string
   ativo: boolean
-  estrategia?: string
 }
 
 export type Perfil = { id: string; nome: string; papel: 'admin' | 'equipe' }
@@ -155,10 +154,49 @@ export function quando(iso: string) {
 
 // ---------------------------------------------------------------- gestão do cliente
 export const FASES_TRILHA = ['Posicionamento', 'Presença', 'Conversão', 'Retenção', 'Amplificação'] as const
+export type Fase = (typeof FASES_TRILHA)[number]
+
+// Cada fase tem status próprio: mais de uma pode estar em andamento, e uma concluída pode ser reaberta.
+export type StatusFase = 'a_iniciar' | 'em_andamento' | 'concluida'
+export type FaseCliente = { fase: Fase; status: StatusFase; objetivo: string }
+export const STATUS_FASE: { id: StatusFase; nome: string }[] = [
+  { id: 'a_iniciar', nome: 'A iniciar' },
+  { id: 'em_andamento', nome: 'Em andamento' },
+  { id: 'concluida', nome: 'Concluída' },
+]
+export const statusFaseNome = (s: StatusFase) => STATUS_FASE.find((x) => x.id === s)?.nome ?? s
+
+// O que entra em cada fase: a primeira linha é para o time, a segunda é o que a cliente lê.
+export const SOBRE_FASE: Record<Fase, { time: string; cliente: string }> = {
+  'Posicionamento': { time: 'Diagnóstico, posicionamento, tom de voz e identidade da marca.', cliente: 'Quem você é, para quem você fala e como a sua marca se comunica.' },
+  'Presença': { time: 'Conteúdo: estratégia, calendários e captações. Volta todo mês, porque todo mês tem conteúdo novo.', cliente: 'O seu conteúdo: a estratégia, o calendário e o que vai ao ar.' },
+  'Conversão': { time: 'Estratégias de venda: o que vamos fazer e quais são os objetivos. Cada campanha nova volta para cá.', cliente: 'As estratégias para transformar conversas em vendas.' },
+  'Retenção': { time: 'Vender de novo para quem já é cliente: recompra, planos, relacionamento.', cliente: 'Como fazer quem já é cliente voltar e continuar com você.' },
+  'Amplificação': { time: 'Outros canais para vender mais: parcerias, lives, workshops, eventos.', cliente: 'Novos canais para a sua marca: parcerias, lives, workshops.' },
+}
+
+// Completa as cinco fases (quem não tem linha no banco aparece como "a iniciar").
+export function completarFases(linhas: { fase: string; status: string; objetivo: string }[] | null): FaseCliente[] {
+  return FASES_TRILHA.map((f) => {
+    const l = (linhas ?? []).find((x) => x.fase === f)
+    return { fase: f, status: (l?.status as StatusFase) ?? 'a_iniciar', objetivo: l?.objetivo ?? '' }
+  })
+}
+
+// Fase em foco: a primeira em andamento; senão, a próxima a iniciar; senão, a última.
+export function faseEmFoco(fases: FaseCliente[]): FaseCliente {
+  return fases.find((f) => f.status === 'em_andamento') ?? fases.find((f) => f.status === 'a_iniciar') ?? fases[fases.length - 1]!
+}
+
+// Separa o objetivo em resumo (sempre aberto) e o resto (recolhido), na primeira linha com ---.
+export function dividirTexto(texto: string) {
+  const [resumo, ...resto] = texto.trim().split(/\n\s*-{3,}\s*\n/)
+  return { resumo: (resumo ?? '').trim(), resto: resto.join('\n\n').trim() }
+}
 
 export type CategoriaGestao = 'trilha' | 'onboarding' | 'documentacao' | 'acompanhamento'
 export type StatusGestao = 'a_iniciar' | 'em_andamento' | 'aguardando_cliente' | 'aguardando_interno' | 'em_risco' | 'concluido' | 'cancelado'
-export type ItemGestao = { id: string; cliente_id: string; categoria: CategoriaGestao; titulo: string; nota: string; prazo: string | null; status: StatusGestao; pai_id: string | null; responsavel_externo: string; clickup_id: string | null }
+export type ItemGestao = { id: string; cliente_id: string; categoria: CategoriaGestao; titulo: string; nota: string; prazo: string | null; status: StatusGestao; pai_id: string | null; responsavel_externo: string; clickup_id: string | null; fase: Fase | null }
 
 // Mesmos status e cores da lista "Gestão do cliente" no ClickUp.
 export const STATUS_GESTAO: { id: StatusGestao; nome: string; fundo: string; texto: string }[] = [
