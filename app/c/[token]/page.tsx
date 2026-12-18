@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { clientePorToken, mesAtual, painelCliente } from '@/lib/cliente'
-import { ETAPAS_CLIENTE, ETAPA_TEXTO, SOBRE_FASE, dataComDia, dividirTexto, etapaCliente, faseEmFoco, formatoNome, nomeParaCliente, statusFaseNome } from '@/lib/tipos'
+import { ETAPAS_CLIENTE, ETAPA_TEXTO, SOBRE_FASE, dataComDia, dividirTexto, etapaCliente, faseEmFoco, farolInfo, FAROIS, formatoNome, nomeParaCliente } from '@/lib/tipos'
 import Markdown from '@/components/Markdown'
 import TarefaCliente from '@/components/cliente/TarefaCliente'
 import CopiarMensagem from '@/components/cliente/CopiarMensagem'
@@ -39,11 +39,10 @@ export default async function LinkCliente({ params, searchParams }: {
   // Método Trilha: a fase tocada (ou a que está em foco) abre o objetivo dela.
   const aberta = fases.find((f) => f.fase === pedida) ?? faseEmFoco(fases)
   const { resumo, resto } = dividirTexto(aberta.objetivo)
-  const semTexto = aberta.status === 'concluida'
-    ? 'Etapa concluída. Se precisar de alguma atualização, a gente volta nela.'
-    : aberta.status === 'em_andamento'
-      ? 'A gente está trabalhando nesta etapa agora. O plano aparece aqui assim que estiver pronto.'
-      : 'Esta etapa ainda vai começar. Quando a estratégia estiver pronta, ela aparece aqui.'
+  const semTexto = aberta.farol === 'sem_dado'
+    ? 'Esta etapa ainda não foi medida. Quando a estratégia estiver pronta, ela aparece aqui.'
+    : 'A estratégia desta etapa aparece aqui assim que estiver pronta.'
+  const farolAberto = farolInfo(aberta.farol)
 
   // Calendário: o que ainda vai ao ar, a partir de hoje, agrupado por mês.
   const hoje = diaSP(new Date())
@@ -68,20 +67,29 @@ export default async function LinkCliente({ params, searchParams }: {
 
       <div className="c-corpo">
         <section className="c-bloco c-trilha" id="trilha">
-          <span className="c-rotulo">MÉTODO TRILHA · ONDE VOCÊ ESTÁ</span>
+          <span className="c-rotulo">MÉTODO TRILHA · COMO ESTÁ CADA ETAPA</span>
           <div className="c-fases">
             {fases.map((f) => (
               <Link key={f.fase} href={`/c/${token}?fase=${encodeURIComponent(f.fase)}#trilha`} scroll={false}
-                className={`c-fase st-${f.status}${f.fase === aberta.fase ? ' aberta' : ''}`} aria-current={f.fase === aberta.fase ? 'true' : undefined}>
-                <i aria-hidden="true">{f.status === 'concluida' ? '✓' : ''}</i>
+                className={`c-fase${f.fase === aberta.fase ? ' aberta' : ''}`} aria-current={f.fase === aberta.fase ? 'true' : undefined}>
+                <i aria-hidden="true" style={{ background: farolInfo(f.farol).cor, borderColor: farolInfo(f.farol).cor }} />
                 <span className="c-fase-nome">{f.fase}</span>
-                <span className="c-fase-status">{statusFaseNome(f.status)}</span>
+                <span className="c-fase-status">{farolInfo(f.farol).nome}</span>
               </Link>
             ))}
           </div>
+          <span className="c-legenda">{FAROIS.map((f) => `${f.nome}: ${f.sentido}`).join(' · ')}</span>
           <div className="c-fase-conteudo c-estrategia">
             <h2>{aberta.fase}</h2>
             <span className="c-sub">{SOBRE_FASE[aberta.fase].cliente}</span>
+            {aberta.leitura && (
+              <div className="c-leitura" style={{ borderColor: farolAberto.cor }}>
+                <span className="c-rotulo" style={{ color: farolAberto.cor }}>
+                  {farolAberto.nome.toUpperCase()}{aberta.ciclo ? ` · DIAGNÓSTICO DE ${aberta.ciclo.toUpperCase()}` : ''}
+                </span>
+                <p>{aberta.leitura}</p>
+              </div>
+            )}
             {resumo ? <Markdown texto={resumo} /> : <p className="c-fase-vazia">{semTexto}</p>}
             {resto && (
               <details className="c-mais">

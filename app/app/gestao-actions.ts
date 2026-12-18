@@ -25,22 +25,29 @@ async function ok<T extends { error: { message: string } | null }>(p: PromiseLik
 const FASES = ['Posicionamento', 'Presença', 'Conversão', 'Retenção', 'Amplificação']
 const faseValida = (f: string) => (FASES.includes(f) ? f : null)
 
-// O cabeçalho mostra uma fase só: a primeira em andamento (ou a última concluída).
+// O cabeçalho mostra o próximo foco: o primeiro estágio que não está verde.
 async function sincronizarFaseAtual(db: Awaited<ReturnType<typeof equipe>>, cliente_id: string) {
-  const { data } = await db.from('fases_cliente').select('fase, status').eq('cliente_id', cliente_id)
-  const lista = FASES.map((f) => ({ fase: f, status: data?.find((x) => x.fase === f)?.status ?? 'a_iniciar' }))
-  const atual = lista.find((x) => x.status === 'em_andamento')?.fase
-    ?? [...lista].reverse().find((x) => x.status === 'concluida')?.fase ?? 'Posicionamento'
+  const { data } = await db.from('fases_cliente').select('fase, farol').eq('cliente_id', cliente_id)
+  const atual = FASES.find((f) => (data?.find((x) => x.fase === f)?.farol ?? 'sem_dado') !== 'verde') ?? 'Amplificação'
   await ok(db.from('clientes').update({ fase_trilha: atual }).eq('id', cliente_id))
 }
 
-export async function definirStatusFase(form: FormData) {
+export async function definirFarolFase(form: FormData) {
   const db = await equipe()
   const cliente_id = t(form, 'cliente_id')
   const fase = faseValida(t(form, 'fase'))
   if (!fase) return
-  await ok(db.from('fases_cliente').upsert({ cliente_id, fase, status: t(form, 'status'), atualizado_em: new Date().toISOString() }, { onConflict: 'cliente_id,fase' }))
+  await ok(db.from('fases_cliente').upsert({ cliente_id, fase, farol: t(form, 'farol'), atualizado_em: new Date().toISOString() }, { onConflict: 'cliente_id,fase' }))
   await sincronizarFaseAtual(db, cliente_id)
+  atualizar(cliente_id)
+}
+
+export async function salvarLeituraFase(form: FormData) {
+  const db = await equipe()
+  const cliente_id = t(form, 'cliente_id')
+  const fase = faseValida(t(form, 'fase'))
+  if (!fase) return
+  await ok(db.from('fases_cliente').upsert({ cliente_id, fase, ciclo: t(form, 'ciclo'), leitura: t(form, 'leitura'), atualizado_em: new Date().toISOString() }, { onConflict: 'cliente_id,fase' }))
   atualizar(cliente_id)
 }
 

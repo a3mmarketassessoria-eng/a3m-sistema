@@ -2,16 +2,16 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabaseServidor } from '@/lib/supabase/server'
 import {
-  CATEGORIAS_GESTAO, FASES_TRILHA, SOBRE_FASE, STATUS_FASE, STATUS_GESTAO, completarFases, dataComDia, faseEmFoco,
-  statusFaseNome, statusGestaoInfo, type ItemGestao,
+  CATEGORIAS_GESTAO, FAROIS, FASES_TRILHA, SOBRE_FASE, STATUS_GESTAO, completarFases, dataComDia, faseEmFoco,
+  farolInfo, statusGestaoInfo, type ItemGestao,
 } from '@/lib/tipos'
 import CabecalhoCliente from '@/components/CabecalhoCliente'
 import SelectEnvia from '@/components/SelectEnvia'
 import BotaoSalvar from '@/components/BotaoSalvar'
 import {
   alternarLink, alternarMensagem, alterarTarefa, apagarItemGestao, apagarMensagem, apagarTarefa,
-  criarItemGestao, criarMensagem, criarTarefa, definirStatusFase, moverItemFase, mudarStatusGestao, novoLink,
-  salvarObjetivoFase,
+  criarItemGestao, criarMensagem, criarTarefa, definirFarolFase, moverItemFase, mudarStatusGestao, novoLink,
+  salvarLeituraFase, salvarObjetivoFase,
 } from '../../../gestao-actions'
 
 type Tarefa = { id: string; titulo: string; detalhe: string; prazo: string | null; feita: boolean; visivel: boolean; origem: string; comentarios_tarefa: { id: string; autor_nome: string; texto: string }[] }
@@ -31,7 +31,7 @@ export default async function GestaoCliente({ params, searchParams }: {
     db.from('tarefas_cliente').select('*, comentarios_tarefa(id, autor_nome, texto)').eq('cliente_id', id).order('feita').order('prazo', { nullsFirst: false }),
     db.from('mensagens_prontas').select('*').eq('cliente_id', id).order('criado_em', { ascending: false }),
     db.from('itens_gestao').select('*').eq('cliente_id', id).order('prazo', { nullsFirst: false }).order('criado_em'),
-    db.from('fases_cliente').select('fase, status, objetivo').eq('cliente_id', id),
+    db.from('fases_cliente').select('fase, farol, leitura, ciclo, objetivo').eq('cliente_id', id),
   ])
   const lista = (itens ?? []) as ItemGestao[]
   const oculto = { type: 'hidden' as const, name: 'cliente_id', value: id }
@@ -74,16 +74,17 @@ export default async function GestaoCliente({ params, searchParams }: {
       <CabecalhoCliente cliente={cliente} aba="gestao" />
 
       <section className="painel bloco">
-        <h2>Método Trilha <small>clique numa fase para ver só o que é dela · o status e o objetivo aparecem no link da cliente</small></h2>
+        <h2>Método Trilha <small>clique numa fase para ver só o que é dela · o farol, a leitura e o objetivo aparecem no link da cliente</small></h2>
         <div className="trilha">
           {fases.map((f) => (
             <Link key={f.fase} href={`?fase=${encodeURIComponent(f.fase)}`} scroll={false}
-              className={`trilha-etapa st-${f.status}${f.fase === aberta.fase ? ' aberta' : ''}`} aria-current={f.fase === aberta.fase ? 'true' : undefined}>
-              <strong>{f.fase}</strong>
-              <span>{statusFaseNome(f.status)}</span>
+              className={`trilha-etapa${f.fase === aberta.fase ? ' aberta' : ''}`} aria-current={f.fase === aberta.fase ? 'true' : undefined}>
+              <strong><i className="farol-ponto" style={{ background: farolInfo(f.farol).cor }} aria-hidden="true" />{f.fase}</strong>
+              <span>{farolInfo(f.farol).nome}{f.ciclo ? ` · ${f.ciclo}` : ''}</span>
             </Link>
           ))}
         </div>
+        <p className="nota legenda-farol">{FAROIS.map((f) => `${f.nome}: ${f.sentido}`).join(' · ')}. Atualize a cada diagnóstico mensal.</p>
 
         <div className="fase-painel">
           <div className="fase-topo">
@@ -91,11 +92,22 @@ export default async function GestaoCliente({ params, searchParams }: {
               <h3>{aberta.fase}</h3>
               <p className="nota">{SOBRE_FASE[aberta.fase].time}</p>
             </div>
-            <form action={definirStatusFase} className={`status-fase st-${aberta.status}`}>
+            <form action={definirFarolFase} className="status-fase" style={{ borderColor: farolInfo(aberta.farol).cor }}>
               <input {...oculto} /><input type="hidden" name="fase" value={aberta.fase} />
-              <SelectEnvia key={aberta.fase} name="status" defaultValue={aberta.status} opcoes={STATUS_FASE} rotulo={`Status da fase ${aberta.fase}`} />
+              <SelectEnvia key={aberta.fase} name="farol" defaultValue={aberta.farol} opcoes={FAROIS} rotulo={`Farol da fase ${aberta.fase}`} />
             </form>
           </div>
+
+          <form action={salvarLeituraFase} className="form-base leitura-fase">
+            <input {...oculto} /><input type="hidden" name="fase" value={aberta.fase} />
+            <div className="form-base-linha">
+              <label>Ciclo do diagnóstico<input key={`c-${aberta.fase}`} name="ciclo" defaultValue={aberta.ciclo} placeholder="28/10 a 30/11" /></label>
+            </div>
+            <label>Leitura do farol <small>o que foi feito e o que precisa melhorar · a cliente lê no link</small>
+              <textarea key={`l-${aberta.fase}`} name="leitura" rows={3} defaultValue={aberta.leitura} placeholder="Ex.: Alcance cresceu, mas o calendário saiu pela metade. Próximo passo: fechar as captações." />
+            </label>
+            <BotaoSalvar texto="Salvar leitura" />
+          </form>
 
           <details className="fase-objetivo" open={!aberta.objetivo}>
             <summary>{aberta.objetivo ? 'Editar objetivo e estratégia da fase' : 'Escrever objetivo e estratégia da fase'} <small>a cliente lê no link</small></summary>

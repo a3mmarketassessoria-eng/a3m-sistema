@@ -151,13 +151,12 @@ label.check input { width: auto; }
 .c-trilho i.on { background: var(--c-destaque); }
 .c-fases { display: flex; flex-direction: column; gap: 6px; }
 .c-fase { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--c-fundo); color: inherit; text-decoration: none; border: 1.5px solid transparent; }
-.c-fase i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c-texto) 25%, white); display: grid; place-items: center; font-style: normal; font-size: 12px; color: #FFFFFF; }
-.c-fase.st-concluida i { background: var(--c-destaque); border-color: var(--c-destaque); }
-.c-fase.st-em_andamento i { border-color: var(--c-destaque); background: radial-gradient(circle, var(--c-destaque) 0 4px, transparent 5px); }
+.c-fase i { width: 16px; height: 16px; margin: 0 3px; border-radius: 50%; border: 2px solid transparent; }
 .c-fase-nome { font-size: 14px; font-weight: 600; }
 .c-fase-status { font-size: 11px; font-weight: 700; letter-spacing: 0.4px; opacity: 0.7; }
-.c-fase.st-em_andamento .c-fase-status { color: var(--c-destaque); opacity: 1; }
-.c-fase.st-a_iniciar .c-fase-nome { opacity: 0.7; }
+.c-legenda { font-size: 11px; opacity: 0.65; line-height: 1.4; }
+.c-leitura { border-left: 3px solid; padding: 4px 0 4px 12px; display: flex; flex-direction: column; gap: 4px; }
+.c-leitura p { margin: 0; font-size: 14px; line-height: 1.5; }
 .c-fase.aberta { border-color: var(--c-destaque); background: #FFFFFF; }
 .c-fase-conteudo { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid color-mix(in srgb, var(--c-texto) 10%, white); padding-top: 14px; margin-top: 4px; }
 .c-fase-vazia { margin: 0; font-size: 14px; line-height: 1.5; opacity: 0.8; }
@@ -244,18 +243,15 @@ label.check input { width: auto; }
 .trilha { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 .trilha-etapa { width: 100%; text-align: left; border: 2px solid transparent; border-radius: 10px; padding: 12px; background: #F3F4EE; display: flex; flex-direction: column; gap: 4px; cursor: pointer; color: inherit; text-decoration: none; }
 .trilha-etapa span { font-size: 12px; color: #5A6352; }
-.trilha-etapa.st-concluida { background: #E3EFE6; }
-.trilha-etapa.st-concluida span { color: #1F6B45; }
-.trilha-etapa.st-em_andamento { background: #E6E4FB; }
-.trilha-etapa.st-em_andamento span { color: #3F37A8; font-weight: 600; }
+.farol-ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.legenda-farol { margin: 8px 0 0; }
+.leitura-fase label small { font-weight: 400; color: #5A6352; margin-left: 6px; }
 .trilha-etapa.aberta { border-color: #0A2516; }
 .fase-painel { margin-top: 14px; border-top: 1px solid #E3E6DC; padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
 .fase-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .fase-topo h3 { margin: 0 0 2px; font-size: 18px; }
 .fase-topo .nota { margin: 0; }
-.status-fase { border-radius: 8px; padding: 2px 4px; background: #ECEEE6; }
-.status-fase.st-em_andamento { background: #E6E4FB; }
-.status-fase.st-concluida { background: #E3EFE6; }
+.status-fase { border-radius: 8px; padding: 2px 4px; background: #FFFFFF; border: 2px solid #ECEEE6; }
 .fase-objetivo summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .fase-objetivo summary small { font-weight: 400; color: #5A6352; margin-left: 6px; }
 .fase-objetivo[open] summary { margin-bottom: 8px; }

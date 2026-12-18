@@ -41,7 +41,7 @@ export async function painelCliente(cliente: Cliente) {
     db.from('demandas').select('*').eq('cliente_id', cliente.id).eq('visivel_cliente', true).order('entrega', { ascending: true, nullsFirst: false }),
     db.from('tarefas_cliente').select('*, comentarios_tarefa(id, autor, autor_nome, texto, criado_em)').eq('cliente_id', cliente.id).eq('visivel', true).order('feita').order('prazo', { nullsFirst: false }),
     db.from('mensagens_prontas').select('*').eq('cliente_id', cliente.id).eq('ativa', true).order('criado_em', { ascending: false }),
-    db.from('fases_cliente').select('fase, status, objetivo').eq('cliente_id', cliente.id),
+    db.from('fases_cliente').select('fase, farol, leitura, ciclo, objetivo').eq('cliente_id', cliente.id),
   ])
   const lista = (demandas ?? []) as Demanda[]
   const aprovar = lista.filter((d) => d.status === 'para_aprovacao')

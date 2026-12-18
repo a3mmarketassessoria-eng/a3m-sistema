@@ -156,15 +156,16 @@ export function quando(iso: string) {
 export const FASES_TRILHA = ['Posicionamento', 'Presença', 'Conversão', 'Retenção', 'Amplificação'] as const
 export type Fase = (typeof FASES_TRILHA)[number]
 
-// Cada fase tem status próprio: mais de uma pode estar em andamento, e uma concluída pode ser reaberta.
-export type StatusFase = 'a_iniciar' | 'em_andamento' | 'concluida'
-export type FaseCliente = { fase: Fase; status: StatusFase; objetivo: string }
-export const STATUS_FASE: { id: StatusFase; nome: string }[] = [
-  { id: 'a_iniciar', nome: 'A iniciar' },
-  { id: 'em_andamento', nome: 'Em andamento' },
-  { id: 'concluida', nome: 'Concluída' },
+// Cada fase tem o farol do diagnóstico mensal. A cor pode mudar a cada mês: uma fase verde pode voltar a amarelo.
+export type Farol = 'verde' | 'amarelo' | 'vermelho' | 'sem_dado'
+export type FaseCliente = { fase: Fase; farol: Farol; leitura: string; ciclo: string; objetivo: string }
+export const FAROIS: { id: Farol; nome: string; sentido: string; cor: string }[] = [
+  { id: 'verde', nome: 'Verde', sentido: 'no caminho', cor: '#3E8E5A' },
+  { id: 'amarelo', nome: 'Amarelo', sentido: 'atenção', cor: '#D4A017' },
+  { id: 'vermelho', nome: 'Vermelho', sentido: 'crítico', cor: '#C0392B' },
+  { id: 'sem_dado', nome: 'Sem dado', sentido: 'ainda não medido', cor: '#A8ADA3' },
 ]
-export const statusFaseNome = (s: StatusFase) => STATUS_FASE.find((x) => x.id === s)?.nome ?? s
+export const farolInfo = (f: Farol) => FAROIS.find((x) => x.id === f) ?? FAROIS[3]!
 
 // O que entra em cada fase: a primeira linha é para o time, a segunda é o que a cliente lê.
 export const SOBRE_FASE: Record<Fase, { time: string; cliente: string }> = {
@@ -176,16 +177,16 @@ export const SOBRE_FASE: Record<Fase, { time: string; cliente: string }> = {
 }
 
 // Completa as cinco fases (quem não tem linha no banco aparece como "a iniciar").
-export function completarFases(linhas: { fase: string; status: string; objetivo: string }[] | null): FaseCliente[] {
+export function completarFases(linhas: { fase: string; farol?: string; leitura?: string; ciclo?: string; objetivo?: string }[] | null): FaseCliente[] {
   return FASES_TRILHA.map((f) => {
     const l = (linhas ?? []).find((x) => x.fase === f)
-    return { fase: f, status: (l?.status as StatusFase) ?? 'a_iniciar', objetivo: l?.objetivo ?? '' }
+    return { fase: f, farol: (l?.farol as Farol) ?? 'sem_dado', leitura: l?.leitura ?? '', ciclo: l?.ciclo ?? '', objetivo: l?.objetivo ?? '' }
   })
 }
 
-// Fase em foco: a primeira em andamento; senão, a próxima a iniciar; senão, a última.
+// Próximo foco, como no Método Trilha: o primeiro estágio que não está verde.
 export function faseEmFoco(fases: FaseCliente[]): FaseCliente {
-  return fases.find((f) => f.status === 'em_andamento') ?? fases.find((f) => f.status === 'a_iniciar') ?? fases[fases.length - 1]!
+  return fases.find((f) => f.farol !== 'verde') ?? fases[fases.length - 1]!
 }
 
 // Separa o objetivo em resumo (sempre aberto) e o resto (recolhido), na primeira linha com ---.
