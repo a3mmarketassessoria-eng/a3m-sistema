@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabaseServidor } from '@/lib/supabase/server'
 import {
-  CATEGORIAS_GESTAO, FAROIS, FASES_TRILHA, SOBRE_FASE, STATUS_GESTAO, completarFases, dataComDia, faseEmFoco,
+  FAROIS, FASES_TRILHA, SOBRE_FASE, STATUS_GESTAO, completarFases, dataComDia, faseEmFoco,
   farolInfo, statusGestaoInfo, type ItemGestao,
 } from '@/lib/tipos'
 import CabecalhoCliente from '@/components/CabecalhoCliente'
@@ -17,7 +17,8 @@ import {
 type Tarefa = { id: string; titulo: string; detalhe: string; prazo: string | null; feita: boolean; visivel: boolean; origem: string; comentarios_tarefa: { id: string; autor_nome: string; texto: string }[] }
 type Mensagem = { id: string; contexto: string; texto: string; ativa: boolean }
 
-const OPCOES_FASE = [{ id: '', nome: 'Sem fase' }, ...FASES_TRILHA.map((f) => ({ id: f, nome: f }))]
+// "Ciclo mensal" é o item sem fase: diagnóstico de saúde, reunião mensal, o que atravessa todas as fases.
+const OPCOES_FASE = [...FASES_TRILHA.map((f) => ({ id: f, nome: f })), { id: '', nome: 'Ciclo mensal' }]
 
 export default async function GestaoCliente({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ fase?: string }>
@@ -67,6 +68,16 @@ export default async function GestaoCliente({ params, searchParams }: {
         )
       })}
     </>
+  )
+
+  const FormCiclo = () => (
+    <form action={criarItemGestao} className="form-novo">
+      <input {...oculto} /><input type="hidden" name="categoria" value="documentacao" />
+      <label className="largo">Novo item<input name="titulo" required placeholder="Diagnóstico de saúde · 01/12 a 31/12" /></label>
+      <label>Prazo<input type="date" name="prazo" /></label>
+      <label>Nota<input name="nota" /></label>
+      <div className="largo acoes-fim"><BotaoSalvar texto="Adicionar" /></div>
+    </form>
   )
 
   return (
@@ -123,7 +134,7 @@ export default async function GestaoCliente({ params, searchParams }: {
           <Itens doTipo={daFase} />
           {daFase.length === 0 && <p className="vazio-p">Nenhum item nesta fase ainda.</p>}
           <form action={criarItemGestao} className="form-novo">
-            <input {...oculto} /><input type="hidden" name="categoria" value="trilha" /><input type="hidden" name="fase" value={aberta.fase} />
+            <input {...oculto} /><input type="hidden" name="categoria" value="documentacao" /><input type="hidden" name="fase" value={aberta.fase} />
             <label className="largo">Novo item em {aberta.fase}<input name="titulo" required /></label>
             <label>Prazo<input type="date" name="prazo" /></label>
             <label>Nota<input name="nota" /></label>
@@ -197,30 +208,21 @@ export default async function GestaoCliente({ params, searchParams }: {
         </section>
       </div>
 
-      <div className="grade-gestao tres">
-        {CATEGORIAS_GESTAO.filter((cat) => cat.id !== 'trilha' || semFase.some((i) => i.categoria === 'trilha')).map((cat) => {
-          const largo = cat.id === 'trilha'
-          const doTipo = semFase.filter((i) => i.categoria === cat.id)
-          const feitos = doTipo.filter((i) => i.status === 'concluido').length
-          return (
-            <section key={cat.id} className={largo ? 'painel bloco largo-total' : 'painel bloco'}>
-              <h2>{cat.nome} {cat.id === 'onboarding' && doTipo.length > 0 && <small>{feitos} de {doTipo.length}</small>}</h2>
-              {cat.id === 'onboarding' && doTipo.length > 0 && (
-                <div className="barra-fina"><div style={{ width: `${(feitos / doTipo.length) * 100}%` }} /></div>
-              )}
-              <Itens doTipo={doTipo} />
-              {doTipo.length === 0 && <p className="vazio-p">Nada cadastrado.</p>}
-              <form action={criarItemGestao} className="form-novo">
-                <input {...oculto} /><input type="hidden" name="categoria" value={cat.id} />
-                <label className="largo">Novo item<input name="titulo" required /></label>
-                <label>Prazo<input type="date" name="prazo" /></label>
-                <label>Nota<input name="nota" /></label>
-                <div className="largo acoes-fim"><BotaoSalvar texto="Adicionar" /></div>
-              </form>
-            </section>
-          )
-        })}
-      </div>
+      {semFase.length > 0 ? (
+        <section className="painel bloco">
+          <h2>Ciclo mensal <small>o que vale para todas as fases: diagnóstico de saúde, reunião mensal</small></h2>
+          <Itens doTipo={semFase} />
+          <details className="fase-objetivo">
+            <summary>Adicionar ao ciclo mensal</summary>
+            <FormCiclo />
+          </details>
+        </section>
+      ) : (
+        <details className="painel bloco ciclo-vazio">
+          <summary>Adicionar ao ciclo mensal <small>diagnóstico de saúde, reunião mensal, o que vale para todas as fases</small></summary>
+          <FormCiclo />
+        </details>
+      )}
 
       <section className="painel bloco">
         <h2>Link da cliente</h2>
