@@ -467,3 +467,6 @@ label.check input { width: auto; }
 .norte summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #0A2516; }
 .norte form { margin-top: 10px; }
 .norte input, .norte textarea { font: 13px 'Montserrat', sans-serif; padding: 8px 10px; border: 1px solid #D5D9CC; border-radius: 8px; }
+.ciclo-vazio summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.ciclo-vazio summary small { font-weight: 400; color: #5A6352; margin-left: 6px; }
+.ciclo-vazio[open] summary { margin-bottom: 8px; }

@@ -211,6 +211,7 @@ export const STATUS_GESTAO: { id: StatusGestao; nome: string; fundo: string; tex
 ]
 export const statusGestaoInfo = (s: StatusGestao) => STATUS_GESTAO.find((x) => x.id === s)!
 
+// Categoria ficou só como registro de origem. A tela organiza por fase; sem fase é o Ciclo mensal.
 export const CATEGORIAS_GESTAO: { id: CategoriaGestao; nome: string }[] = [
   { id: 'trilha', nome: 'Etapas do Método Trilha' },
   { id: 'documentacao', nome: 'Ciclo mensal e documentação' },
