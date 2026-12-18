@@ -92,6 +92,13 @@ export default async function LinkCliente({ params }: { params: Promise<{ token:
           </section>
         )}
 
+        {pendentes.length > 0 && (
+          <section className="c-bloco c-bloco-destaque">
+            <h2>Precisa de você</h2>
+            {tarefas.map((t) => <TarefaCliente key={t.id} token={token} tarefa={t} />)}
+          </section>
+        )}
+
         {meses.length > 0 && (
           <section className="c-bloco">
             <h2>Seu calendário</h2>
@@ -109,13 +116,6 @@ export default async function LinkCliente({ params }: { params: Promise<{ token:
                 ))}
               </div>
             ))}
-          </section>
-        )}
-
-        {pendentes.length > 0 && (
-          <section className="c-bloco c-bloco-destaque">
-            <h2>Precisa de você</h2>
-            {tarefas.map((t) => <TarefaCliente key={t.id} token={token} tarefa={t} />)}
           </section>
         )}
 
