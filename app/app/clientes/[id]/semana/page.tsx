@@ -144,6 +144,7 @@ export default async function SemanaCliente({ params, searchParams }: { params: 
             <label>Por que essa meta importa<textarea name="meta_porque" rows={2} defaultValue={cliente.meta_porque} placeholder="O que ela destrava para a cliente e qual é o caminho." /></label>
             <label>Foco do momento<textarea name="foco_atual" rows={2} defaultValue={cliente.foco_atual} placeholder="O passo deste mês rumo à meta." /></label>
             <label>Pergunta dos números<textarea name="pergunta_numeros" rows={2} defaultValue={cliente.pergunta_numeros} placeholder="O que ela precisa te contar para medir o quanto falta." /></label>
+            <label>Estratégia no link da cliente<textarea name="estrategia" rows={10} defaultValue={cliente.estrategia ?? ''} placeholder={'Aparece no link, acima de "Precisa de você". Aceita markdown (## título, - lista, **negrito**).\nO que vier antes de uma linha com --- fica sempre aberto; o resto fica em "Ver a estratégia completa".'} /></label>
             <BotaoSalvar texto="Salvar norte da conta" />
           </form>
         </details>

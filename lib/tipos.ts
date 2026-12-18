@@ -23,6 +23,7 @@ export type Cliente = {
   cor_destaque: string
   fase_trilha: string
   ativo: boolean
+  estrategia?: string
 }
 
 export type Perfil = { id: string; nome: string; papel: 'admin' | 'equipe' }
@@ -31,6 +32,7 @@ export type Demanda = {
   id: string
   cliente_id: string
   titulo: string
+  tema?: string
   formato: Formato
   status: Status
   prioridade: Prioridade
@@ -214,3 +216,6 @@ export const LAYOUT: Record<Formato, LayoutFormato> = {
   arte: LAYOUT_OUTRO,
 }
 export const layoutDe = (f: Formato) => LAYOUT[f] ?? LAYOUT_OUTRO
+
+// Nome que a cliente vê no link: o tema, quando existe; senão, o título interno.
+export const nomeParaCliente = (d: { titulo: string; tema?: string | null }) => d.tema?.trim() || d.titulo
