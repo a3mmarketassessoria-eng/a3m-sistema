@@ -152,6 +152,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             <input type="hidden" name="_gerais" value="1" />
             <input type="hidden" name="id" value={d.id} />
             <label className="largo">Título<input name="titulo" defaultValue={d.titulo} required /></label>
+            <label className="largo">Tema (o nome que a cliente vê no link)<input name="tema" defaultValue={d.tema ?? ''} placeholder="Diário de Consultório, ep. 1: Você escolheu o oposto?" /></label>
             <label>Formato<select name="formato" defaultValue={d.formato === 'arte' ? 'outro' : d.formato}>{FORMATOS.map((f) => <option key={f.id} value={f.id}>{formatoOpcao(f)}</option>)}</select></label>
             <label>Prioridade<select name="prioridade" defaultValue={d.prioridade}>{PRIORIDADES.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
             <label>Responsável<select name="responsavel_id" defaultValue={d.responsavel_id ?? ''}><option value="">Ninguém</option>{(equipe ?? []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
@@ -163,7 +164,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             <label className="check"><input type="checkbox" name="visivel_cliente" defaultChecked={d.visivel_cliente} /> Aparece no link da cliente</label>
             <div className="largo acoes-fim"><BotaoSalvar /></div>
           </form>
-          <p className="nota">No link da cliente aparecem só o título, a etapa, a capa, o vídeo ou as imagens, a legenda e a conversa que não for interna.</p>
+          <p className="nota">No link da cliente aparecem só o tema (ou o título, se não tiver tema), a etapa, a capa, o vídeo ou as imagens, a legenda e a conversa que não for interna.</p>
         </article>
 
         <aside className="painel atividade">

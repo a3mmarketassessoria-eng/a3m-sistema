@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { clientePorToken, demandaDaCliente } from '@/lib/cliente'
-import { ETAPA_TEXTO, dataComDia, etapaCliente, formatoNome, layoutDe, quando } from '@/lib/tipos'
+import { ETAPA_TEXTO, dataComDia, etapaCliente, formatoNome, layoutDe, nomeParaCliente, quando } from '@/lib/tipos'
 import MidiaCliente from '@/components/cliente/MidiaCliente'
 import Aprovacao from '@/components/cliente/Aprovacao'
 
@@ -28,7 +28,7 @@ export default async function AprovarConteudo({ params }: { params: Promise<{ to
       </header>
 
       <div className="c-corpo">
-        <h1 className="c-titulo">{d.titulo}</h1>
+        <h1 className="c-titulo">{nomeParaCliente(d)}</h1>
         {!lay.capaSeparada ? (
           midias.length > 0 ? (
             <MidiaCliente midias={midias} proporcao={lay.proporcao} primeiro={lay.primeiro} />

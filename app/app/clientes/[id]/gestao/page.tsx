@@ -1,48 +1,134 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabaseServidor } from '@/lib/supabase/server'
-import { CATEGORIAS_GESTAO, FASES_TRILHA, STATUS_GESTAO, dataComDia, statusGestaoInfo, type ItemGestao } from '@/lib/tipos'
+import {
+  CATEGORIAS_GESTAO, FAROIS, FASES_TRILHA, SOBRE_FASE, STATUS_GESTAO, completarFases, dataComDia, faseEmFoco,
+  farolInfo, statusGestaoInfo, type ItemGestao,
+} from '@/lib/tipos'
 import CabecalhoCliente from '@/components/CabecalhoCliente'
 import SelectEnvia from '@/components/SelectEnvia'
 import BotaoSalvar from '@/components/BotaoSalvar'
 import {
   alternarLink, alternarMensagem, alterarTarefa, apagarItemGestao, apagarMensagem, apagarTarefa,
-  criarItemGestao, criarMensagem, criarTarefa, definirFase, mudarStatusGestao, novoLink,
+  criarItemGestao, criarMensagem, criarTarefa, definirFarolFase, moverItemFase, mudarStatusGestao, novoLink,
+  salvarLeituraFase, salvarObjetivoFase,
 } from '../../../gestao-actions'
 
 type Tarefa = { id: string; titulo: string; detalhe: string; prazo: string | null; feita: boolean; visivel: boolean; origem: string; comentarios_tarefa: { id: string; autor_nome: string; texto: string }[] }
 type Mensagem = { id: string; contexto: string; texto: string; ativa: boolean }
 
-export default async function GestaoCliente({ params }: { params: Promise<{ id: string }> }) {
+const OPCOES_FASE = [{ id: '', nome: 'Sem fase' }, ...FASES_TRILHA.map((f) => ({ id: f, nome: f }))]
+
+export default async function GestaoCliente({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ fase?: string }>
+}) {
   const { id } = await params
+  const { fase: pedida } = await searchParams
   const db = await supabaseServidor()
   const { data: cliente } = await db.from('clientes').select('*').eq('id', id).single()
   if (!cliente) notFound()
-  const [{ data: tarefas }, { data: mensagens }, { data: itens }] = await Promise.all([
+  const [{ data: tarefas }, { data: mensagens }, { data: itens }, { data: fasesDb }] = await Promise.all([
     db.from('tarefas_cliente').select('*, comentarios_tarefa(id, autor_nome, texto)').eq('cliente_id', id).order('feita').order('prazo', { nullsFirst: false }),
     db.from('mensagens_prontas').select('*').eq('cliente_id', id).order('criado_em', { ascending: false }),
     db.from('itens_gestao').select('*').eq('cliente_id', id).order('prazo', { nullsFirst: false }).order('criado_em'),
+    db.from('fases_cliente').select('fase, farol, leitura, ciclo, objetivo').eq('cliente_id', id),
   ])
-  const faseAtual = FASES_TRILHA.indexOf(cliente.fase_trilha as (typeof FASES_TRILHA)[number])
   const lista = (itens ?? []) as ItemGestao[]
   const oculto = { type: 'hidden' as const, name: 'cliente_id', value: id }
+  const fases = completarFases(fasesDb)
+  const aberta = fases.find((f) => f.fase === pedida) ?? faseEmFoco(fases)
+  const daFase = lista.filter((i) => i.fase === aberta.fase)
+  const semFase = lista.filter((i) => !i.fase)
+
+  // Lista de itens com pai e filhos, status, fase e apagar. Serve para as fases e para as outras seções.
+  const Itens = ({ doTipo }: { doTipo: ItemGestao[] }) => (
+    <>
+      {doTipo.filter((i) => !i.pai_id || !doTipo.some((p) => p.id === i.pai_id)).flatMap((pai) => [pai, ...doTipo.filter((f) => f.pai_id === pai.id)]).map((it) => {
+        const st = statusGestaoInfo(it.status)
+        return (
+          <div key={it.id} className={it.pai_id && doTipo.some((p) => p.id === it.pai_id) ? 'linha-item filho' : doTipo.some((f) => f.pai_id === it.id) ? 'linha-item pai' : 'linha-item'}>
+            <div className="linha-texto">
+              <strong>{it.titulo}</strong>
+              <span>{[it.prazo ? dataComDia(it.prazo) : '', it.responsavel_externo, it.nota].filter(Boolean).join(' · ')}</span>
+            </div>
+            <form action={moverItemFase} className="fase-item">
+              <input {...oculto} /><input type="hidden" name="id" value={it.id} />
+              <SelectEnvia name="fase" defaultValue={it.fase ?? ''} opcoes={OPCOES_FASE} rotulo={`Fase de ${it.titulo}`} />
+            </form>
+            <form action={mudarStatusGestao} className="status-gestao" style={{ background: st.fundo, color: st.texto }}>
+              <input {...oculto} /><input type="hidden" name="id" value={it.id} />
+              <SelectEnvia name="status" defaultValue={it.status} opcoes={STATUS_GESTAO} rotulo={`Status de ${it.titulo}`} />
+            </form>
+            <form action={apagarItemGestao}>
+              <input {...oculto} /><input type="hidden" name="id" value={it.id} />
+              <button className="link-discreto" aria-label={`Apagar ${it.titulo}`}>×</button>
+            </form>
+          </div>
+        )
+      })}
+    </>
+  )
 
   return (
     <div className="pagina">
       <CabecalhoCliente cliente={cliente} aba="gestao" />
 
       <section className="painel bloco">
-        <h2>Fase no Método Trilha</h2>
+        <h2>Método Trilha <small>clique numa fase para ver só o que é dela · o farol, a leitura e o objetivo aparecem no link da cliente</small></h2>
         <div className="trilha">
-          {FASES_TRILHA.map((f, i) => (
-            <form key={f} action={definirFase}>
-              <input {...oculto} />
-              <input type="hidden" name="fase" value={f} />
-              <button className={`trilha-etapa${i === faseAtual ? ' atual' : i < faseAtual ? ' feita' : ''}`} aria-pressed={i === faseAtual}>
-                <strong>{f}</strong>
-                <span>{i === faseAtual ? 'Fase atual' : i < faseAtual ? 'Concluída' : 'Próxima'}</span>
-              </button>
-            </form>
+          {fases.map((f) => (
+            <Link key={f.fase} href={`?fase=${encodeURIComponent(f.fase)}`} scroll={false}
+              className={`trilha-etapa${f.fase === aberta.fase ? ' aberta' : ''}`} aria-current={f.fase === aberta.fase ? 'true' : undefined}>
+              <strong><i className="farol-ponto" style={{ background: farolInfo(f.farol).cor }} aria-hidden="true" />{f.fase}</strong>
+              <span>{farolInfo(f.farol).nome}{f.ciclo ? ` · ${f.ciclo}` : ''}</span>
+            </Link>
           ))}
+        </div>
+        <p className="nota legenda-farol">{FAROIS.map((f) => `${f.nome}: ${f.sentido}`).join(' · ')}. Atualize a cada diagnóstico mensal.</p>
+
+        <div className="fase-painel">
+          <div className="fase-topo">
+            <div>
+              <h3>{aberta.fase}</h3>
+              <p className="nota">{SOBRE_FASE[aberta.fase].time}</p>
+            </div>
+            <form action={definirFarolFase} className="status-fase" style={{ borderColor: farolInfo(aberta.farol).cor }}>
+              <input {...oculto} /><input type="hidden" name="fase" value={aberta.fase} />
+              <SelectEnvia key={aberta.fase} name="farol" defaultValue={aberta.farol} opcoes={FAROIS} rotulo={`Farol da fase ${aberta.fase}`} />
+            </form>
+          </div>
+
+          <form action={salvarLeituraFase} className="form-base leitura-fase">
+            <input {...oculto} /><input type="hidden" name="fase" value={aberta.fase} />
+            <div className="form-base-linha">
+              <label>Ciclo do diagnóstico<input key={`c-${aberta.fase}`} name="ciclo" defaultValue={aberta.ciclo} placeholder="28/10 a 30/11" /></label>
+            </div>
+            <label>Leitura do farol <small>o que foi feito e o que precisa melhorar · a cliente lê no link</small>
+              <textarea key={`l-${aberta.fase}`} name="leitura" rows={3} defaultValue={aberta.leitura} placeholder="Ex.: Alcance cresceu, mas o calendário saiu pela metade. Próximo passo: fechar as captações." />
+            </label>
+            <BotaoSalvar texto="Salvar leitura" />
+          </form>
+
+          <details className="fase-objetivo" open={!aberta.objetivo}>
+            <summary>{aberta.objetivo ? 'Editar objetivo e estratégia da fase' : 'Escrever objetivo e estratégia da fase'} <small>a cliente lê no link</small></summary>
+            <form action={salvarObjetivoFase} className="form-base">
+              <input {...oculto} /><input type="hidden" name="fase" value={aberta.fase} />
+              <textarea key={aberta.fase} name="objetivo" rows={12} defaultValue={aberta.objetivo}
+                placeholder={'O que a gente vai fazer nesta fase e quais são os objetivos. Aceita markdown (## título, - lista, **negrito**).\nO que vier antes de uma linha com --- fica sempre aberto no link; o resto fica em "Ver tudo".'} />
+              <BotaoSalvar texto="Salvar objetivo da fase" />
+            </form>
+          </details>
+
+          <h4 className="fase-subtitulo">Itens desta fase <small>só o time vê</small></h4>
+          <Itens doTipo={daFase} />
+          {daFase.length === 0 && <p className="vazio-p">Nenhum item nesta fase ainda.</p>}
+          <form action={criarItemGestao} className="form-novo">
+            <input {...oculto} /><input type="hidden" name="categoria" value="trilha" /><input type="hidden" name="fase" value={aberta.fase} />
+            <label className="largo">Novo item em {aberta.fase}<input name="titulo" required /></label>
+            <label>Prazo<input type="date" name="prazo" /></label>
+            <label>Nota<input name="nota" /></label>
+            <div className="largo acoes-fim"><BotaoSalvar texto="Adicionar" /></div>
+          </form>
         </div>
       </section>
 
@@ -112,9 +198,9 @@ export default async function GestaoCliente({ params }: { params: Promise<{ id: 
       </div>
 
       <div className="grade-gestao tres">
-        {CATEGORIAS_GESTAO.map((cat) => {
+        {CATEGORIAS_GESTAO.filter((cat) => cat.id !== 'trilha' || semFase.some((i) => i.categoria === 'trilha')).map((cat) => {
           const largo = cat.id === 'trilha'
-          const doTipo = lista.filter((i) => i.categoria === cat.id)
+          const doTipo = semFase.filter((i) => i.categoria === cat.id)
           const feitos = doTipo.filter((i) => i.status === 'concluido').length
           return (
             <section key={cat.id} className={largo ? 'painel bloco largo-total' : 'painel bloco'}>
@@ -122,25 +208,7 @@ export default async function GestaoCliente({ params }: { params: Promise<{ id: 
               {cat.id === 'onboarding' && doTipo.length > 0 && (
                 <div className="barra-fina"><div style={{ width: `${(feitos / doTipo.length) * 100}%` }} /></div>
               )}
-              {doTipo.filter((i) => !i.pai_id).flatMap((pai) => [pai, ...doTipo.filter((f) => f.pai_id === pai.id)]).map((it) => {
-                const st = statusGestaoInfo(it.status)
-                return (
-                  <div key={it.id} className={it.pai_id ? 'linha-item filho' : doTipo.some((f) => f.pai_id === it.id) ? 'linha-item pai' : 'linha-item'}>
-                    <div className="linha-texto">
-                      <strong>{it.titulo}</strong>
-                      <span>{[it.prazo ? dataComDia(it.prazo) : '', it.responsavel_externo, it.nota].filter(Boolean).join(' · ')}</span>
-                    </div>
-                    <form action={mudarStatusGestao} className="status-gestao" style={{ background: st.fundo, color: st.texto }}>
-                      <input {...oculto} /><input type="hidden" name="id" value={it.id} />
-                      <SelectEnvia name="status" defaultValue={it.status} opcoes={STATUS_GESTAO} rotulo={`Status de ${it.titulo}`} />
-                    </form>
-                    <form action={apagarItemGestao}>
-                      <input {...oculto} /><input type="hidden" name="id" value={it.id} />
-                      <button className="link-discreto" aria-label={`Apagar ${it.titulo}`}>×</button>
-                    </form>
-                  </div>
-                )
-              })}
+              <Itens doTipo={doTipo} />
               {doTipo.length === 0 && <p className="vazio-p">Nada cadastrado.</p>}
               <form action={criarItemGestao} className="form-novo">
                 <input {...oculto} /><input type="hidden" name="categoria" value={cat.id} />

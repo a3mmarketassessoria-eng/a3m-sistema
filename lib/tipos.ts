@@ -31,6 +31,7 @@ export type Demanda = {
   id: string
   cliente_id: string
   titulo: string
+  tema?: string
   formato: Formato
   status: Status
   prioridade: Prioridade
@@ -153,10 +154,50 @@ export function quando(iso: string) {
 
 // ---------------------------------------------------------------- gestão do cliente
 export const FASES_TRILHA = ['Posicionamento', 'Presença', 'Conversão', 'Retenção', 'Amplificação'] as const
+export type Fase = (typeof FASES_TRILHA)[number]
+
+// Cada fase tem o farol do diagnóstico mensal. A cor pode mudar a cada mês: uma fase verde pode voltar a amarelo.
+export type Farol = 'verde' | 'amarelo' | 'vermelho' | 'sem_dado'
+export type FaseCliente = { fase: Fase; farol: Farol; leitura: string; ciclo: string; objetivo: string }
+export const FAROIS: { id: Farol; nome: string; sentido: string; cor: string }[] = [
+  { id: 'verde', nome: 'Verde', sentido: 'no caminho', cor: '#3E8E5A' },
+  { id: 'amarelo', nome: 'Amarelo', sentido: 'atenção', cor: '#D4A017' },
+  { id: 'vermelho', nome: 'Vermelho', sentido: 'crítico', cor: '#C0392B' },
+  { id: 'sem_dado', nome: 'Sem dado', sentido: 'ainda não medido', cor: '#A8ADA3' },
+]
+export const farolInfo = (f: Farol) => FAROIS.find((x) => x.id === f) ?? FAROIS[3]!
+
+// O que entra em cada fase: a primeira linha é para o time, a segunda é o que a cliente lê.
+export const SOBRE_FASE: Record<Fase, { time: string; cliente: string }> = {
+  'Posicionamento': { time: 'Diagnóstico, posicionamento, tom de voz e identidade da marca.', cliente: 'Quem você é, para quem você fala e como a sua marca se comunica.' },
+  'Presença': { time: 'Conteúdo: estratégia, calendários e captações. Volta todo mês, porque todo mês tem conteúdo novo.', cliente: 'O seu conteúdo: a estratégia, o calendário e o que vai ao ar.' },
+  'Conversão': { time: 'Estratégias de venda: o que vamos fazer e quais são os objetivos. Cada campanha nova volta para cá.', cliente: 'As estratégias para transformar conversas em vendas.' },
+  'Retenção': { time: 'Vender de novo para quem já é cliente: recompra, planos, relacionamento.', cliente: 'Como fazer quem já é cliente voltar e continuar com você.' },
+  'Amplificação': { time: 'Outros canais para vender mais: parcerias, lives, workshops, eventos.', cliente: 'Novos canais para a sua marca: parcerias, lives, workshops.' },
+}
+
+// Completa as cinco fases (quem não tem linha no banco aparece como "a iniciar").
+export function completarFases(linhas: { fase: string; farol?: string; leitura?: string; ciclo?: string; objetivo?: string }[] | null): FaseCliente[] {
+  return FASES_TRILHA.map((f) => {
+    const l = (linhas ?? []).find((x) => x.fase === f)
+    return { fase: f, farol: (l?.farol as Farol) ?? 'sem_dado', leitura: l?.leitura ?? '', ciclo: l?.ciclo ?? '', objetivo: l?.objetivo ?? '' }
+  })
+}
+
+// Próximo foco, como no Método Trilha: o primeiro estágio que não está verde.
+export function faseEmFoco(fases: FaseCliente[]): FaseCliente {
+  return fases.find((f) => f.farol !== 'verde') ?? fases[fases.length - 1]!
+}
+
+// Separa o objetivo em resumo (sempre aberto) e o resto (recolhido), na primeira linha com ---.
+export function dividirTexto(texto: string) {
+  const [resumo, ...resto] = texto.trim().split(/\n\s*-{3,}\s*\n/)
+  return { resumo: (resumo ?? '').trim(), resto: resto.join('\n\n').trim() }
+}
 
 export type CategoriaGestao = 'trilha' | 'onboarding' | 'documentacao' | 'acompanhamento'
 export type StatusGestao = 'a_iniciar' | 'em_andamento' | 'aguardando_cliente' | 'aguardando_interno' | 'em_risco' | 'concluido' | 'cancelado'
-export type ItemGestao = { id: string; cliente_id: string; categoria: CategoriaGestao; titulo: string; nota: string; prazo: string | null; status: StatusGestao; pai_id: string | null; responsavel_externo: string; clickup_id: string | null }
+export type ItemGestao = { id: string; cliente_id: string; categoria: CategoriaGestao; titulo: string; nota: string; prazo: string | null; status: StatusGestao; pai_id: string | null; responsavel_externo: string; clickup_id: string | null; fase: Fase | null }
 
 // Mesmos status e cores da lista "Gestão do cliente" no ClickUp.
 export const STATUS_GESTAO: { id: StatusGestao; nome: string; fundo: string; texto: string }[] = [
@@ -214,3 +255,6 @@ export const LAYOUT: Record<Formato, LayoutFormato> = {
   arte: LAYOUT_OUTRO,
 }
 export const layoutDe = (f: Formato) => LAYOUT[f] ?? LAYOUT_OUTRO
+
+// Nome que a cliente vê no link: o tema, quando existe; senão, o título interno.
+export const nomeParaCliente = (d: { titulo: string; tema?: string | null }) => d.tema?.trim() || d.titulo
