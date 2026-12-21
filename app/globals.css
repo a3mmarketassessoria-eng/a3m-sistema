@@ -470,3 +470,6 @@ label.check input { width: auto; }
 .ciclo-vazio summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .ciclo-vazio summary small { font-weight: 400; color: #5A6352; margin-left: 6px; }
 .ciclo-vazio[open] summary { margin-bottom: 8px; }
+.panorama { margin-bottom: 20px; }
+.linha-passo { grid-template-columns: 3fr 1.4fr 1.2fr 1.1fr 0.6fr; }
+.passo-nota { display: block; font-weight: 400; color: #5A6352; font-size: 12px; margin-top: 2px; }
