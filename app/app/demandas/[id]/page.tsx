@@ -7,6 +7,10 @@ import EnviarMidia from '@/components/EnviarMidia'
 import StatusEtapa from '@/components/StatusEtapa'
 import BotaoSalvar from '@/components/BotaoSalvar'
 import TextoComLinks from '@/components/TextoComLinks'
+import PuxarDoDrive from '@/components/PuxarDoDrive'
+
+// Puxar o material do Drive pode levar alguns segundos.
+export const maxDuration = 60
 
 export default async function DemandaAberta({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -121,6 +125,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                 ) : (
                   <div className="material-vazio" style={{ aspectRatio: lay.proporcao === 'auto' ? '16 / 9' : lay.proporcao }}>{lay.vazio}</div>
                 )}
+                {d.link_editado && lay.aceita !== 'video' && <PuxarDoDrive id={d.id} temMaterial={lista.length > 0} />}
                 <EnviarMidia
                   demandaId={d.id}
                   clienteId={d.cliente_id}

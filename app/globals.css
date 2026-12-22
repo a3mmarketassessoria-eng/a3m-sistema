@@ -473,3 +473,4 @@ label.check input { width: auto; }
 .panorama { margin-bottom: 20px; }
 .linha-passo { grid-template-columns: 3fr 1.4fr 1.2fr 1.1fr 0.6fr; }
 .passo-nota { display: block; font-weight: 400; color: #5A6352; font-size: 12px; margin-top: 2px; }
+.puxar-drive { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }

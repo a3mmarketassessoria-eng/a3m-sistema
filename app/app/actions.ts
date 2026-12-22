@@ -79,6 +79,13 @@ export async function mudarStatus(id: string, status: Status) {
     texto: `${perfil.nome} mudou a etapa.`,
     interno: true,
   })
+  // Foi para aprovação: puxa sozinho as imagens da pasta de material editado (sem travar a mudança de etapa).
+  if (status === 'para_aprovacao') {
+    try {
+      const { importarDoDrive } = await import('./drive-actions')
+      await importarDoDrive(id, true)
+    } catch {}
+  }
   revalidatePath(`/app/demandas/${id}`)
 }
 
