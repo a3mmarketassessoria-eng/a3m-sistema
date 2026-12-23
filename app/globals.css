@@ -504,3 +504,28 @@ label.check input { width: auto; }
 
 .link-baixar { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--texto, inherit); text-decoration: underline; }
 .galeria-fig { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+
+/* ------------------------------------------------------------ celular / app instalado */
+.movel-topo { display: none; }
+@media (max-width: 760px) {
+  .interno { flex-direction: column; flex-wrap: nowrap; }
+  .lateral { display: none; }
+  .movel-topo { display: flex; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 50; background: #0A2516; color: #F3F4EE; padding: 12px 14px; }
+  .movel-marca { font: 20px 'Adamina', serif; text-decoration: none; margin-right: auto; }
+  .movel-sino { position: relative; display: inline-flex; padding: 8px; border-radius: 10px; color: inherit; }
+  .movel-sino .sino-contador { position: absolute; top: 0; right: -2px; margin: 0; }
+  .movel-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; background: rgba(181, 192, 162, 0.16); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .movel-menu > summary::-webkit-details-marker { display: none; }
+  .movel-menu[open] > summary { background: #B5C0A2; color: #0A2516; }
+  .movel-painel { position: absolute; left: 0; right: 0; top: 100%; background: #0A2516; padding: 4px 14px 18px; max-height: calc(100vh - 64px); overflow-y: auto; box-shadow: 0 18px 30px rgba(0, 0, 0, 0.25); }
+  .movel-titulo { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; color: #B5C0A2; text-transform: uppercase; padding: 14px 2px 8px; }
+  .movel-visoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .movel-bloco { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 6px; border-radius: 12px; background: rgba(181, 192, 162, 0.12); text-align: center; font-size: 12.5px; line-height: 1.2; text-decoration: none; color: inherit; }
+  .movel-bloco .sino-contador { position: absolute; top: 6px; right: 6px; margin: 0; }
+  .movel-clientes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .movel-cliente { padding: 12px 12px; border-radius: 10px; background: rgba(181, 192, 162, 0.08); border: 1px solid rgba(181, 192, 162, 0.18); font-size: 14px; text-decoration: none; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .movel-bloco:active, .movel-cliente:active { background: rgba(181, 192, 162, 0.28); }
+  .movel-usuario { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(181, 192, 162, 0.2); font-size: 13px; }
+  .movel-nome { margin-right: auto; }
+  .movel-nome small { opacity: 0.7; }
+}
