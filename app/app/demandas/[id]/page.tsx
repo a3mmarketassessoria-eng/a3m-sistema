@@ -30,6 +30,12 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
     ? await supabase.storage.from('midia').createSignedUrls(caminhos, 3600)
     : { data: [] }
   const url = (c: string | null) => (c ? assinadas?.find((a) => a.path === c)?.signedUrl ?? null : null)
+  // Links de download com o nome original do arquivo, para baixar a arte ou o vídeo direto do CRM.
+  const baixaveis = lista.filter((m) => !m.caminho.startsWith('drive:'))
+  const downloads = await Promise.all(
+    baixaveis.map((m) => supabase.storage.from('midia').createSignedUrl(m.caminho, 3600, { download: m.nome_original || true })),
+  )
+  const baixar = (m: Midia) => downloads[baixaveis.indexOf(m)]?.data?.signedUrl ?? null
   const video = lista.length === 1 && lista[0]!.tipo === 'video' && !lista[0]!.caminho.startsWith('drive:') ? lista[0]! : null
   const capaAuto = video?.capa_caminho ?? null
   const driveId = idArquivoDrive(d.video_drive)
@@ -101,9 +107,17 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                   {driveId ? (
                     <VideoDrive id={driveId} titulo="Vídeo no Drive" />
                   ) : video ? (
-                    <video src={url(video.caminho) ?? undefined} poster={capaUrl ?? undefined} controls playsInline preload="metadata" className="material-capa" />
+                    <>
+                      <video src={url(video.caminho) ?? undefined} poster={capaUrl ?? undefined} controls playsInline preload="metadata" className="material-capa" />
+                      {baixar(video) && <a href={baixar(video)!} className="link-baixar">Baixar vídeo</a>}
+                    </>
                   ) : lista.length > 0 ? (
-                    <div className="galeria">{lista.map((m) => <img key={m.id} src={url(m.caminho) ?? undefined} alt="" className="galeria-item" />)}</div>
+                    <div className="galeria">{lista.map((m) => (
+                      <figure key={m.id} className="galeria-fig">
+                        <img src={url(m.caminho) ?? undefined} alt="" className="galeria-item" />
+                        {baixar(m) && <a href={baixar(m)!} className="link-baixar">Baixar</a>}
+                      </figure>
+                    ))}</div>
                   ) : (
                     <div className="material-vazio">{lay.vazio}</div>
                   )}
@@ -136,7 +150,12 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                         ) : (
                           <img src={url(m.caminho) ?? undefined} alt={`Item ${i + 1}`} />
                         )}
-                        {lista.length > 1 && <figcaption>{i + 1}{i === 0 && lay.primeiro ? ` · ${lay.primeiro}` : ''}</figcaption>}
+                        {(lista.length > 1 || baixar(m)) && (
+                          <figcaption>
+                            {lista.length > 1 && <>{i + 1}{i === 0 && lay.primeiro ? ` · ${lay.primeiro}` : ''}</>}
+                            {baixar(m) && <a href={baixar(m)!} className="link-baixar">Baixar</a>}
+                          </figcaption>
+                        )}
                       </figure>
                     ))}
                   </div>
