@@ -8,7 +8,9 @@ export default function CopiarLink({ link, rotulo = 'Copiar link da cliente' }: 
       type="button"
       className="btn"
       onClick={async () => {
-        try { await navigator.clipboard.writeText(link); setOk(true); setTimeout(() => setOk(false), 2000) } catch { window.prompt('Copie o link:', link) }
+        // Link relativo (/c/...) vira o endereço completo do site em que a pessoa está.
+        const texto = link.startsWith('/c/') ? window.location.origin + link : link
+        try { await navigator.clipboard.writeText(texto); setOk(true); setTimeout(() => setOk(false), 2000) } catch { window.prompt('Copie o link:', texto) }
       }}
     >
       {ok ? 'Copiado' : rotulo}
