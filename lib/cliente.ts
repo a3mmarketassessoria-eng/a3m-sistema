@@ -20,7 +20,7 @@ export async function clientePorToken(token: string): Promise<Cliente | null> {
 const HORAS_LINK = 2 * 60 * 60 // URLs de vídeo e capa valem 2 horas
 
 export async function assinar(caminhos: (string | null | undefined)[]) {
-  const lista = [...new Set(caminhos.filter(Boolean) as string[])]
+  const lista = [...new Set((caminhos.filter(Boolean) as string[]).filter((c) => !c.startsWith('drive:')))]
   if (!lista.length) return new Map<string, string>()
   const { data } = await supabaseAdmin().storage.from('midia').createSignedUrls(lista, HORAS_LINK)
   return new Map((data ?? []).filter((a) => a.signedUrl).map((a) => [a.path!, a.signedUrl]))
@@ -77,7 +77,7 @@ export async function demandaDaCliente(cliente: Cliente, id: string) {
   return {
     demanda: d,
     capa: d.capa_caminho && layoutDe(d.formato).capaSeparada ? urls.get(d.capa_caminho) ?? null : null,
-    midias: lista.map((m) => ({ id: m.id, tipo: m.tipo, url: urls.get(m.caminho) ?? null, capa: m.capa_caminho ? urls.get(m.capa_caminho) ?? null : null })),
+    midias: lista.map((m) => ({ id: m.id, tipo: m.tipo, url: urls.get(m.caminho) ?? null, capa: m.capa_caminho ? urls.get(m.capa_caminho) ?? null : null, drive: m.caminho.startsWith('drive:') ? m.caminho.slice(6) : null })),
     conversa: (conversa ?? []) as Comentario[],
   }
 }

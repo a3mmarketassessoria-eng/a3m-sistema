@@ -1,7 +1,8 @@
 'use client'
 import { useRef, useState } from 'react'
+import VideoDrive from '@/components/VideoDrive'
 
-type M = { id: string; tipo: 'video' | 'imagem'; url: string | null; capa: string | null }
+type M = { id: string; tipo: 'video' | 'imagem'; url: string | null; capa: string | null; drive?: string | null }
 
 // Vídeo: player nativo do celular (toca em tela cheia no iPhone e no Android).
 // Imagens: carrossel que desliza com o dedo, como no Instagram.
@@ -11,6 +12,7 @@ export default function MidiaCliente({ midias, compacto = false, proporcao, prim
 
   if (midias.length === 1 && midias[0]!.tipo === 'video') {
     const v = midias[0]!
+    if (v.drive) return <VideoDrive id={v.drive} capa={v.capa} />
     return (
       <video className={compacto ? 'c-video c-video-compacto' : 'c-video'} src={v.url ?? undefined} poster={v.capa ?? undefined} controls playsInline preload="metadata">
         Seu navegador não conseguiu abrir o vídeo.
@@ -32,7 +34,9 @@ export default function MidiaCliente({ midias, compacto = false, proporcao, prim
         }}
       >
         {midias.map((m) =>
-          m.tipo === 'video' ? (
+          m.drive ? (
+            <div key={m.id} className="c-slide-drive"><VideoDrive id={m.drive} /></div>
+          ) : m.tipo === 'video' ? (
             <video key={m.id} src={m.url ?? undefined} poster={m.capa ?? undefined} controls playsInline preload="metadata" />
           ) : (
             <img key={m.id} src={m.url ?? undefined} alt="" />
