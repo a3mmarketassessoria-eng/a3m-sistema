@@ -54,7 +54,7 @@ export async function salvarDemanda(form: FormData) {
   const id = texto(form, 'id')
   // Cada formulário do card manda só os seus campos; o que não veio fica como está.
   const dados: Record<string, unknown> = {}
-  const campos = ['titulo', 'tema', 'formato', 'prioridade', 'brief', 'legenda', 'link_cru', 'link_editado', 'roteiro', 'referencia'] as const
+  const campos = ['titulo', 'tema', 'formato', 'prioridade', 'brief', 'legenda', 'link_cru', 'link_editado', 'video_drive', 'roteiro', 'referencia'] as const
   for (const c of campos) if (form.has(c)) dados[c] = texto(form, c)
   if (form.has('responsavel_id')) dados.responsavel_id = texto(form, 'responsavel_id') || null
   if (form.has('entrega')) dados.entrega = texto(form, 'entrega') || null

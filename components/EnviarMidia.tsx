@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import * as tus from 'tus-js-client'
+import { LIMITE_ENVIO_MB } from '@/lib/tipos'
 import { supabaseNavegador } from '@/lib/supabase/browser'
 import { definirCapa, registrarMidias } from '@/app/app/actions'
 import { capaDoVideo } from '@/lib/capa'
@@ -61,6 +62,10 @@ export default function EnviarMidia({ demandaId, clienteId, modo = 'material', r
       }
       if (!ehCapa && aceita !== 'ambos' && tipo !== aceita) {
         setErro(aceita === 'video' ? 'Aqui entra o vídeo (MP4 ou MOV).' : 'Aqui entram imagens (JPG ou PNG).')
+        continue
+      }
+      if (arquivo.size > LIMITE_ENVIO_MB * 1024 * 1024) {
+        setErro(`${arquivo.name} tem ${(arquivo.size / 1024 / 1024).toFixed(0)} MB e o limite de envio é ${LIMITE_ENVIO_MB} MB. Suba no Drive e cole o link do vídeo no campo logo abaixo.`)
         continue
       }
       if (tipo === 'video') {

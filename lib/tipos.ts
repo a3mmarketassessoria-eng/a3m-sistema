@@ -44,6 +44,7 @@ export type Demanda = {
   legenda: string
   link_cru: string
   link_editado: string
+  video_drive?: string
   roteiro: string
   referencia: string
   tags: string[]
@@ -259,3 +260,13 @@ export const layoutDe = (f: Formato) => LAYOUT[f] ?? LAYOUT_OUTRO
 
 // Nome que a cliente vê no link: o tema, quando existe; senão, o título interno.
 export const nomeParaCliente = (d: { titulo: string; tema?: string | null }) => d.tema?.trim() || d.titulo
+
+// Vídeo guardado no Drive: tira o id do arquivo do link e monta o player do próprio Drive.
+// Funciona com links /file/d/ID e ?id=ID. Pasta não serve: precisa ser o link do arquivo.
+export function idArquivoDrive(url: string | null | undefined): string | null {
+  if (!url || url.includes('/folders/')) return null
+  const m = url.match(/\/file\/d\/([\w-]{10,})/) ?? url.match(/[?&]id=([\w-]{10,})/)
+  return m ? m[1]! : null
+}
+export const playerDrive = (id: string) => `https://drive.google.com/file/d/${id}/preview`
+export const LIMITE_ENVIO_MB = 50
