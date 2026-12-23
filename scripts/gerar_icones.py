@@ -21,5 +21,5 @@ for lado in (192, 512):
 icone(512, 0.22).save('public/icones/icone-maskable-512.png')   # área segura do Android
 icone(180, 0.12).save('app/apple-icon.png')                      # iPhone
 icone(512, 0.08).save('app/icon.png')                            # aba do navegador
-icone(48, 0.06).save('app/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+# favicon: o Next usa o app/icon.png (um .ico gerado aqui quebrava o build)
 print('ícones gerados')
