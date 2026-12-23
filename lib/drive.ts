@@ -5,6 +5,10 @@
 export type ArquivoDrive = { id: string; nome: string }
 
 const IMAGEM = /\.(png|jpe?g|webp)$/i
+const VIDEO = /\.(mp4|mov|m4v|webm)$/i
+type Tipo = 'imagem' | 'video'
+const combina = (tipo: Tipo, nome: string, mime = '') =>
+  tipo === 'imagem' ? mime.startsWith('image/') || IMAGEM.test(nome) : mime.startsWith('video/') || VIDEO.test(nome)
 
 export function idDaPasta(url: string | null | undefined): string | null {
   if (!url) return null
@@ -12,15 +16,15 @@ export function idDaPasta(url: string | null | undefined): string | null {
   return m ? m[1]! : null
 }
 
-async function listarComChave(pasta: string, chave: string): Promise<ArquivoDrive[]> {
+async function listarComChave(pasta: string, chave: string, tipo: Tipo): Promise<ArquivoDrive[]> {
   const q = encodeURIComponent(`'${pasta}' in parents and trashed = false`)
   const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=200&key=${chave}`, { cache: 'no-store' })
   if (!r.ok) throw new Error(`Drive respondeu ${r.status}. A pasta está compartilhada como "qualquer pessoa com o link"?`)
   const j = (await r.json()) as { files: { id: string; name: string; mimeType: string }[] }
-  return j.files.filter((f) => f.mimeType.startsWith('image/') || IMAGEM.test(f.name)).map((f) => ({ id: f.id, nome: f.name }))
+  return j.files.filter((f) => combina(tipo, f.name, f.mimeType)).map((f) => ({ id: f.id, nome: f.name }))
 }
 
-async function listarPublico(pasta: string): Promise<ArquivoDrive[]> {
+async function listarPublico(pasta: string, tipo: Tipo): Promise<ArquivoDrive[]> {
   const r = await fetch(`https://drive.google.com/embeddedfolderview?id=${pasta}`, { cache: 'no-store', headers: { 'User-Agent': 'Mozilla/5.0' } })
   if (!r.ok) throw new Error(`Não consegui abrir a pasta (${r.status}). Ela está compartilhada como "qualquer pessoa com o link"?`)
   const html = await r.text()
@@ -29,16 +33,18 @@ async function listarPublico(pasta: string): Promise<ArquivoDrive[]> {
   let m: RegExpExecArray | null
   while ((m = re.exec(html))) {
     const nome = m[2]!.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim()
-    if (IMAGEM.test(nome)) achados.push({ id: m[1]!, nome })
+    if (combina(tipo, nome)) achados.push({ id: m[1]!, nome })
   }
   return achados
 }
 
-export async function listarImagens(pasta: string): Promise<ArquivoDrive[]> {
+async function listar(pasta: string, tipo: Tipo): Promise<ArquivoDrive[]> {
   const chave = process.env.GOOGLE_API_KEY
-  const lista = chave ? await listarComChave(pasta, chave) : await listarPublico(pasta)
+  const lista = chave ? await listarComChave(pasta, chave, tipo) : await listarPublico(pasta, tipo)
   return lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }))
 }
+export const listarImagens = (pasta: string) => listar(pasta, 'imagem')
+export const listarVideos = (pasta: string) => listar(pasta, 'video')
 
 export async function baixar(id: string): Promise<{ dados: ArrayBuffer; tipo: string }> {
   const chave = process.env.GOOGLE_API_KEY
