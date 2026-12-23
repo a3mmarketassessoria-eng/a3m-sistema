@@ -22,7 +22,7 @@ export default function PuxarDoDrive({ id, temMaterial, video = false }: { id: s
           })
         }
       >
-        {pendente ? 'Puxando do Drive...' : video ? (temMaterial ? 'Atualizar vídeo do Drive' : 'Puxar vídeo do Drive (material editado)') : temMaterial ? 'Atualizar com a pasta do Drive' : 'Puxar do Drive (material editado)'}
+        {pendente ? 'Puxando do Drive...' : video ? (temMaterial ? 'Atualizar vídeo e capa do Drive' : 'Puxar vídeo e capa do Drive (material editado)') : temMaterial ? 'Atualizar com a pasta do Drive' : 'Puxar do Drive (material editado)'}
       </button>
       {msg && <span className="nota">{msg}</span>}
     </div>

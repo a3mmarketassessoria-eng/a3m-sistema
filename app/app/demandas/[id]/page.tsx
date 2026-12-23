@@ -110,7 +110,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                   {d.link_editado && <PuxarDoDrive id={d.id} temMaterial={!!driveId} video />}
                   <form action={salvarDemanda} className="form-video-drive">
                     <input type="hidden" name="id" value={d.id} />
-                    <label>Link do vídeo no Drive <small>preenchido sozinho quando a demanda vai para aprovação, a partir do Material editado · o arquivo precisa estar como &quot;Qualquer pessoa com o link&quot;</small>
+                    <label>Link do vídeo no Drive <small>preenchido sozinho quando a demanda vai para aprovação, junto com a capa, a partir da pasta de Material editado · o arquivo precisa estar como &quot;Qualquer pessoa com o link&quot;</small>
                       <input type="url" name="video_drive" defaultValue={d.video_drive ?? ''} placeholder="https://drive.google.com/file/d/..." />
                     </label>
                     {d.video_drive && !driveId && <p className="erro-p">Esse link é de pasta. Abra o vídeo no Drive e copie o link do arquivo.</p>}
