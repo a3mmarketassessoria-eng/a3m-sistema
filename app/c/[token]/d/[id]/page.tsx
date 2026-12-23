@@ -16,7 +16,7 @@ export default async function AprovarConteudo({ params }: { params: Promise<{ to
   const paraAprovar = d.status === 'para_aprovacao'
   const lay = layoutDe(d.formato)
   const driveId = idArquivoDrive(d.video_drive)
-  const videoDrive = driveId ? <VideoDrive id={driveId} /> : null
+  const videoDrive = driveId ? <VideoDrive id={driveId} capa={capa} /> : null
 
   return (
     <main className="c-pagina">

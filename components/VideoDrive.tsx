@@ -1,11 +1,20 @@
+'use client'
+import { useState } from 'react'
 import { playerDrive } from '@/lib/tipos'
 
-// Player do Drive num quadro 9:16. O iframe fica um pouco mais largo que o quadro e o excesso é cortado:
-// assim as faixas pretas que o player do Drive põe nas laterais não aparecem.
-export default function VideoDrive({ id, titulo = 'Vídeo' }: { id: string; titulo?: string }) {
+// Vídeo do Drive no player do próprio navegador, preenchendo o quadro 9:16 sem faixas.
+// Usa o endereço público do arquivo (sem chave nenhuma). Se o Drive não entregar direto, cai no player do Drive.
+export default function VideoDrive({ id, titulo = 'Vídeo', capa }: { id: string; titulo?: string; capa?: string | null }) {
+  const [reserva, setReserva] = useState(false)
   return (
     <div className="drive-quadro">
-      <iframe src={playerDrive(id)} allow="autoplay; fullscreen" allowFullScreen title={titulo} />
+      {reserva ? (
+        <iframe src={playerDrive(id)} allow="autoplay; fullscreen" allowFullScreen title={titulo} />
+      ) : (
+        <video src={`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`} poster={capa ?? undefined} controls playsInline preload="metadata" onError={() => setReserva(true)}>
+          Seu navegador não conseguiu abrir o vídeo.
+        </video>
+      )}
     </div>
   )
 }
