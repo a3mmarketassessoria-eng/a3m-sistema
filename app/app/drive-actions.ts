@@ -62,33 +62,56 @@ export async function importarDoDrive(demandaId: string, automatico = false): Pr
 
 // Reels: o vídeo não é copiado para o sistema. A demanda guarda o link do arquivo no Drive e mostra o player de lá.
 // Material editado pode ser o link do próprio vídeo ou da pasta; na pasta, vale o último vídeo pela ordem do nome (v1, v2...).
-async function ligarVideo(d: { id: string; link_editado: string }, automatico: boolean, nota: (t: string) => Promise<void>): Promise<string> {
+// A capa vem da mesma pasta, pela regra do carrossel: a imagem com "capa" no nome; sem ela, a primeira pela ordem do nome.
+async function ligarVideo(d: { id: string; cliente_id: string; link_editado: string }, automatico: boolean, nota: (t: string) => Promise<void>): Promise<string> {
   const supabase = await supabaseServidor()
+  const feito: string[] = []
   try {
     let id = idArquivoDrive(d.link_editado)
     let nome = ''
+    const pasta = id ? null : idDaPasta(d.link_editado)
     if (!id) {
-      const pasta = idDaPasta(d.link_editado)
       if (!pasta) return 'Coloque o link do vídeo ou da pasta em Material editado.'
       const videos = await listarVideos(pasta)
-      if (!videos.length) {
-        if (!automatico) await nota('Puxar do Drive: a pasta de material editado não tem vídeo ainda.')
-        return 'A pasta não tem vídeo.'
+      if (videos.length) {
+        const ultimo = videos[videos.length - 1]!
+        id = ultimo.id
+        nome = ultimo.nome
       }
-      const ultimo = videos[videos.length - 1]!
-      id = ultimo.id
-      nome = ultimo.nome
     }
-    const link = `https://drive.google.com/file/d/${id}/view`
-    const { data: atual } = await supabase.from('demandas').select('video_drive').eq('id', d.id).single()
-    if (idArquivoDrive(atual?.video_drive) === id) return 'O vídeo já está ligado.'
-    await supabase.from('demandas').update({ video_drive: link }).eq('id', d.id)
-    await nota(`${automatico ? 'Ao ir para aprovação, o' : 'O'} vídeo foi ligado pelo Drive${nome ? `: ${nome}` : ''}.`)
+    const { data: atual } = await supabase.from('demandas').select('video_drive, capa_caminho').eq('id', d.id).single()
+
+    if (id && idArquivoDrive(atual?.video_drive) !== id) {
+      await supabase.from('demandas').update({ video_drive: `https://drive.google.com/file/d/${id}/view` }).eq('id', d.id)
+      feito.push(`vídeo${nome ? ` (${nome})` : ''}`)
+    }
+
+    if (pasta) {
+      const imagens = await listarImagens(pasta)
+      const capa = imagens.find((i) => /capa/i.test(i.nome)) ?? imagens[0]
+      // O caminho guarda o id do arquivo no Drive: se a capa não mudou, não baixa de novo.
+      if (capa && !(atual?.capa_caminho ?? '').includes(capa.id)) {
+        const { dados, tipo } = await baixar(capa.id)
+        const ext = (capa.nome.split('.').pop() || 'jpg').toLowerCase()
+        const caminho = `${d.cliente_id}/${d.id}/capa-${capa.id}.${ext}`
+        const { error } = await supabase.storage.from('midia').upload(caminho, dados, { contentType: tipo, cacheControl: '3600', upsert: true })
+        if (error) throw new Error(error.message)
+        await supabase.from('demandas').update({ capa_caminho: caminho }).eq('id', d.id)
+        feito.push(`capa (${capa.nome})`)
+      }
+    }
+
+    if (!feito.length) {
+      if (!id && !automatico) await nota('Puxar do Drive: a pasta de material editado não tem vídeo ainda.')
+      return id ? 'O vídeo e a capa já estão iguais aos da pasta.' : 'A pasta não tem vídeo.'
+    }
+    await nota(`${automatico ? 'Ao ir para aprovação, ' : ''}puxado do Drive: ${feito.join(' e ')}.`)
     revalidatePath(`/app/demandas/${d.id}`)
-    return `Pronto: vídeo ligado${nome ? ` (${nome})` : ''}.`
+    return `Pronto: ${feito.join(' e ')}.`
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
-    await nota(`Não consegui ligar o vídeo do Drive: ${msg}`)
+    if (feito.length) revalidatePath(`/app/demandas/${d.id}`)
+    await nota(`Não consegui puxar do Drive${feito.length ? ` tudo (já entrou: ${feito.join(' e ')})` : ''}: ${msg}`)
     return `Não consegui: ${msg}`
   }
 }
