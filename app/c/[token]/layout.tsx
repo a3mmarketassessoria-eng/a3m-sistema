@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
     referrer: 'no-referrer',
     // Atalho no celular abre direto na visão da cliente, não no login da equipe.
     manifest: `/c/${token}/manifest.webmanifest`,
-    appleWebApp: { capable: true, title: cliente?.nome ?? 'A3M', statusBarStyle: 'black-translucent' },
+    appleWebApp: { capable: true, title: cliente?.nome ?? 'A3M', statusBarStyle: 'default' },
   }
 }
 

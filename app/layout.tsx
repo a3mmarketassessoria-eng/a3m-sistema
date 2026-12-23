@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'A3M Market',
   applicationName: 'A3M Market',
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: 'A3M', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'A3M', statusBarStyle: 'default' },
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0F2519' }
 
