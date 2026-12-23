@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { clientePorToken, demandaDaCliente } from '@/lib/cliente'
-import { ETAPA_TEXTO, dataComDia, etapaCliente, formatoNome, idArquivoDrive, layoutDe, nomeParaCliente, playerDrive, quando } from '@/lib/tipos'
+import { ETAPA_TEXTO, dataComDia, etapaCliente, formatoNome, idArquivoDrive, layoutDe, nomeParaCliente, quando } from '@/lib/tipos'
 import MidiaCliente from '@/components/cliente/MidiaCliente'
 import Aprovacao from '@/components/cliente/Aprovacao'
+import VideoDrive from '@/components/VideoDrive'
 
 export default async function AprovarConteudo({ params }: { params: Promise<{ token: string; id: string }> }) {
   const { token, id } = await params
@@ -14,8 +15,8 @@ export default async function AprovarConteudo({ params }: { params: Promise<{ to
   const { demanda: d, midias, conversa, capa } = dados
   const paraAprovar = d.status === 'para_aprovacao'
   const lay = layoutDe(d.formato)
-  const driveId = midias.length ? null : idArquivoDrive(d.video_drive)
-  const videoDrive = driveId ? <iframe src={playerDrive(driveId)} className="c-video c-video-drive" allow="autoplay; fullscreen" allowFullScreen title="Vídeo" /> : null
+  const driveId = idArquivoDrive(d.video_drive)
+  const videoDrive = driveId ? <VideoDrive id={driveId} /> : null
 
   return (
     <main className="c-pagina">
@@ -31,7 +32,20 @@ export default async function AprovarConteudo({ params }: { params: Promise<{ to
 
       <div className="c-corpo">
         <h1 className="c-titulo">{nomeParaCliente(d)}</h1>
-        {!lay.capaSeparada ? (
+        {videoDrive && capa ? (
+          <div className="c-lado-a-lado">
+            <figure>
+              <figcaption className="c-rotulo">CAPA</figcaption>
+              <img src={capa} alt="Capa do conteúdo" className="c-capa-grande" />
+            </figure>
+            <figure>
+              <figcaption className="c-rotulo">VÍDEO</figcaption>
+              {videoDrive}
+            </figure>
+          </div>
+        ) : videoDrive ? (
+          videoDrive
+        ) : !lay.capaSeparada ? (
           midias.length > 0 ? (
             <MidiaCliente midias={midias} proporcao={lay.proporcao} primeiro={lay.primeiro} />
           ) : videoDrive ? (

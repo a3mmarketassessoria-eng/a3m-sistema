@@ -1,13 +1,14 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabaseServidor } from '@/lib/supabase/server'
-import { FORMATOS, LIMITE_ENVIO_MB, PRIORIDADES, dataComDia, idArquivoDrive, playerDrive, formatoNome, formatoOpcao, layoutDe, quando, statusInfo, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
+import { FORMATOS, LIMITE_ENVIO_MB, PRIORIDADES, dataComDia, idArquivoDrive, formatoNome, formatoOpcao, layoutDe, quando, statusInfo, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
 import { comentar, salvarDemanda } from '../../actions'
 import EnviarMidia from '@/components/EnviarMidia'
 import StatusEtapa from '@/components/StatusEtapa'
 import BotaoSalvar from '@/components/BotaoSalvar'
 import TextoComLinks from '@/components/TextoComLinks'
 import PuxarDoDrive from '@/components/PuxarDoDrive'
+import VideoDrive from '@/components/VideoDrive'
 
 // Puxar o material do Drive pode levar alguns segundos.
 export const maxDuration = 60
@@ -31,7 +32,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
   const url = (c: string | null) => (c ? assinadas?.find((a) => a.path === c)?.signedUrl ?? null : null)
   const video = lista.length === 1 && lista[0]!.tipo === 'video' ? lista[0]! : null
   const capaAuto = video?.capa_caminho ?? null
-  const driveId = video ? null : idArquivoDrive(d.video_drive)
+  const driveId = idArquivoDrive(d.video_drive)
   const capaUrl = url(d.capa_caminho ?? capaAuto)
   const st = statusInfo(d.status)
   const lay = layoutDe(d.formato)
@@ -97,24 +98,28 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                 </div>
                 <div className="material-coluna">
                   <span className="material-rotulo">{lay.rotulo}</span>
-                  {video ? (
+                  {driveId ? (
+                    <VideoDrive id={driveId} titulo="Vídeo no Drive" />
+                  ) : video ? (
                     <video src={url(video.caminho) ?? undefined} poster={capaUrl ?? undefined} controls playsInline preload="metadata" className="material-capa" />
-                  ) : driveId ? (
-                    <iframe src={playerDrive(driveId)} className="material-capa video-drive" allow="autoplay; fullscreen" allowFullScreen title="Vídeo no Drive" />
                   ) : lista.length > 0 ? (
                     <div className="galeria">{lista.map((m) => <img key={m.id} src={url(m.caminho) ?? undefined} alt="" className="galeria-item" />)}</div>
                   ) : (
                     <div className="material-vazio">{lay.vazio}</div>
                   )}
-                  <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} aceita={lay.aceita} multiplos={lay.multiplos} rotulo={lista.length ? 'Enviar nova versão do vídeo' : lay.botao} />
+                  {d.link_editado && <PuxarDoDrive id={d.id} temMaterial={!!driveId} video />}
                   <form action={salvarDemanda} className="form-video-drive">
                     <input type="hidden" name="id" value={d.id} />
-                    <label>Ou o link do vídeo no Drive <small>para vídeos acima de {LIMITE_ENVIO_MB} MB · o arquivo precisa estar como &quot;Qualquer pessoa com o link&quot;</small>
+                    <label>Link do vídeo no Drive <small>preenchido sozinho quando a demanda vai para aprovação, a partir do Material editado · o arquivo precisa estar como &quot;Qualquer pessoa com o link&quot;</small>
                       <input type="url" name="video_drive" defaultValue={d.video_drive ?? ''} placeholder="https://drive.google.com/file/d/..." />
                     </label>
                     {d.video_drive && !driveId && <p className="erro-p">Esse link é de pasta. Abra o vídeo no Drive e copie o link do arquivo.</p>}
                     <BotaoSalvar texto="Salvar link do vídeo" />
                   </form>
+                  <details className="subir-arquivo">
+                    <summary>Subir o arquivo do vídeo (até {LIMITE_ENVIO_MB} MB)</summary>
+                    <EnviarMidia demandaId={d.id} clienteId={d.cliente_id} aceita={lay.aceita} multiplos={lay.multiplos} rotulo={lista.length ? 'Enviar nova versão do vídeo' : lay.botao} />
+                  </details>
                 </div>
               </div>
             ) : (
