@@ -21,12 +21,19 @@ export default async function LayoutEquipe({ children }: { children: React.React
     )
   }
   const { data: clientes } = await supabase.from('clientes').select('id, nome').eq('ativo', true).order('nome')
+  const { data: visto } = await supabase.from('notificacoes_vistas').select('visto_em').eq('perfil_id', auth.user.id).maybeSingle()
+  const { count: novas } = await supabase.from('notificacoes').select('id', { count: 'exact', head: true }).gt('criado_em', visto?.visto_em ?? '1970-01-01')
 
   return (
     <div className="interno">
       <nav className="lateral">
         <Link href="/app" className="lateral-marca">A³M Market</Link>
         <span className="lateral-titulo">Visões</span>
+        <Link href="/app/notificacoes" className="lateral-item lateral-sino">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+          Notificações
+          {(novas ?? 0) > 0 && <span className="sino-contador" aria-label={`${novas} novas`}>{(novas ?? 0) > 99 ? '99+' : novas}</span>}
+        </Link>
         <Link href="/app/geral" className="lateral-item">Visão geral</Link>
         <Link href="/app/minhas" className="lateral-item">Minhas demandas</Link>
         <span className="lateral-titulo">Clientes</span>
