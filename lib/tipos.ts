@@ -7,6 +7,7 @@ export type Status =
   | 'aprovacao_copy'
   | 'design'
   | 'para_aprovacao'
+  | 'aprovado_cliente'
   | 'aprovado'
   | 'publicado'
 
@@ -85,6 +86,7 @@ export const STATUS: { id: Status; nome: string; cor: string; texto: string }[] 
   { id: 'aprovacao_copy', nome: 'Para aprovação de copy', cor: '#3E63DD', texto: '#FFFFFF' },
   { id: 'design', nome: 'Design', cor: '#FFC53D', texto: '#0D0E10' },
   { id: 'para_aprovacao', nome: 'Para aprovação', cor: '#F76808', texto: '#FFFFFF' },
+  { id: 'aprovado_cliente', nome: 'Aprovado', cor: '#3DD68C', texto: '#0D0E10' },
   { id: 'aprovado', nome: 'Feito', cor: '#12A594', texto: '#FFFFFF' },
   { id: 'publicado', nome: 'Publicado', cor: '#008844', texto: '#FFFFFF' },
 ]
@@ -119,7 +121,7 @@ export const ETAPAS_CLIENTE: { id: EtapaCliente; nome: string; passo: number }[]
 ]
 export function etapaCliente(s: Status): EtapaCliente {
   if (s === 'publicado') return 'publicado'
-  if (s === 'aprovado') return 'agendado'
+  if (s === 'aprovado' || s === 'aprovado_cliente') return 'agendado'
   if (s === 'para_aprovacao') return 'aprovar'
   if (s === 'design') return 'criacao'
   return 'roteiro'
