@@ -1,8 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
-export const metadata: Metadata = { title: 'A3M Market', robots: { index: false, follow: false } }
-export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
+export const metadata: Metadata = {
+  title: 'A3M Market',
+  applicationName: 'A3M Market',
+  robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: 'A3M', statusBarStyle: 'black-translucent' },
+}
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#102419' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
