@@ -25,12 +25,12 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
     supabase.from('comentarios').select('*').eq('demanda_id', id).order('criado_em', { ascending: false }),
   ])
   const lista = (midias ?? []) as Midia[]
-  const caminhos = [...lista.flatMap((m) => [m.caminho, m.capa_caminho]), d.capa_caminho].filter(Boolean) as string[]
+  const caminhos = ([...lista.flatMap((m) => [m.caminho, m.capa_caminho]), d.capa_caminho].filter(Boolean) as string[]).filter((c) => !c.startsWith('drive:'))
   const { data: assinadas } = caminhos.length
     ? await supabase.storage.from('midia').createSignedUrls(caminhos, 3600)
     : { data: [] }
   const url = (c: string | null) => (c ? assinadas?.find((a) => a.path === c)?.signedUrl ?? null : null)
-  const video = lista.length === 1 && lista[0]!.tipo === 'video' ? lista[0]! : null
+  const video = lista.length === 1 && lista[0]!.tipo === 'video' && !lista[0]!.caminho.startsWith('drive:') ? lista[0]! : null
   const capaAuto = video?.capa_caminho ?? null
   const driveId = idArquivoDrive(d.video_drive)
   const capaUrl = url(d.capa_caminho ?? capaAuto)
@@ -129,7 +129,9 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                   <div className={`slides ${lay.proporcao === 'auto' ? 'slides-livre' : ''}`} style={{ ['--proporcao' as string]: lay.proporcao }}>
                     {lista.map((m, i) => (
                       <figure key={m.id} className="slide">
-                        {m.tipo === 'video' ? (
+                        {m.caminho.startsWith('drive:') ? (
+                          <VideoDrive id={m.caminho.slice(6)} />
+                        ) : m.tipo === 'video' ? (
                           <video src={url(m.caminho) ?? undefined} poster={url(m.capa_caminho) ?? undefined} controls playsInline preload="metadata" />
                         ) : (
                           <img src={url(m.caminho) ?? undefined} alt={`Item ${i + 1}`} />
@@ -142,6 +144,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                   <div className="material-vazio" style={{ aspectRatio: lay.proporcao === 'auto' ? '16 / 9' : lay.proporcao }}>{lay.vazio}</div>
                 )}
                 {d.link_editado && lay.aceita !== 'video' && <PuxarDoDrive id={d.id} temMaterial={lista.length > 0} />}
+                {!d.link_editado && lay.aceita !== 'video' && <p className="nota">Coloque o link da pasta em Material editado (Editar links, no topo) para aparecer o botão de puxar do Drive.</p>}
                 <EnviarMidia
                   demandaId={d.id}
                   clienteId={d.cliente_id}

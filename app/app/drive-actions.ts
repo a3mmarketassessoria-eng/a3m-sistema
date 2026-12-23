@@ -25,10 +25,13 @@ export async function importarDoDrive(demandaId: string, automatico = false): Pr
   if (!pasta) return 'Coloque o link da pasta em Material editado.'
 
   try {
-    const arquivos = await listarImagens(pasta)
+    // Stories aceitam imagem e vídeo. O vídeo não é copiado: entra como "drive:<id>" e toca pelo Drive.
+    const imagens = (await listarImagens(pasta)).map((a) => ({ ...a, video: false }))
+    const videos = lay.aceita === 'ambos' ? (await listarVideos(pasta)).map((a) => ({ ...a, video: true })) : []
+    const arquivos = [...imagens, ...videos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }))
     if (!arquivos.length) {
-      if (!automatico) await nota('Puxar do Drive: a pasta de material editado não tem imagens ainda.')
-      return 'A pasta não tem imagens.'
+      if (!automatico) await nota(`Puxar do Drive: a pasta de material editado não tem ${lay.aceita === 'ambos' ? 'imagens nem vídeos' : 'imagens'} ainda.`)
+      return lay.aceita === 'ambos' ? 'A pasta não tem imagens nem vídeos.' : 'A pasta não tem imagens.'
     }
     const { data: atuais } = await supabase.from('midias').select('nome_original, versao').eq('demanda_id', d.id).eq('atual', true)
     const nomesAtuais = (atuais ?? []).map((a) => a.nome_original).sort().join('|')
@@ -37,6 +40,10 @@ export async function importarDoDrive(demandaId: string, automatico = false): Pr
     const lista = lay.multiplos ? arquivos : arquivos.slice(0, 1)
     const registros = []
     for (const [i, a] of lista.entries()) {
+      if (a.video) {
+        registros.push({ tipo: 'video' as const, caminho: `drive:${a.id}`, capa_caminho: null, ordem: i, nome_original: a.nome, tamanho_bytes: 0 })
+        continue
+      }
       const { dados, tipo } = await baixar(a.id)
       const ext = (a.nome.split('.').pop() || 'png').toLowerCase()
       const caminho = `${d.cliente_id}/${d.id}/${Date.now()}-${i}.${ext}`
@@ -49,9 +56,10 @@ export async function importarDoDrive(demandaId: string, automatico = false): Pr
     await supabase.from('midias').update({ atual: false }).eq('demanda_id', d.id).eq('atual', true)
     const { error } = await supabase.from('midias').insert(registros.map((r) => ({ ...r, demanda_id: d.id, versao, atual: true, enviado_por: perfil.id })))
     if (error) throw new Error(error.message)
-    await nota(`${automatico ? 'Ao ir para aprovação, o' : 'O'} material foi puxado da pasta do Drive: versão ${versao}, ${registros.length} ${registros.length > 1 ? 'imagens' : 'imagem'}.`)
+    const qtd = registros.length === 1 ? (registros[0]!.tipo === 'video' ? '1 vídeo' : '1 imagem') : `${registros.length} arquivos`
+    await nota(`${automatico ? 'Ao ir para aprovação, o' : 'O'} material foi puxado da pasta do Drive: versão ${versao}, ${qtd}.`)
     revalidatePath(`/app/demandas/${d.id}`)
-    return `Pronto: ${registros.length} ${registros.length > 1 ? 'imagens' : 'imagem'}.`
+    return `Pronto: ${qtd}.`
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     await nota(`Não consegui puxar o material do Drive: ${msg}`)

@@ -484,3 +484,7 @@ label.check input { width: auto; }
 .drive-quadro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #E9ECE2; }
 .subir-arquivo { margin-top: 10px; }
 .subir-arquivo summary { cursor: pointer; font-size: 13px; color: #5A6352; }
+.c-slide-drive { flex: 0 0 100%; scroll-snap-align: center; }
+.c-slide-drive .drive-quadro { max-width: none; }
+.slide .drive-quadro { max-width: none; border-radius: 0; }
+.c-carrossel-trilho > .c-slide-drive { background: transparent; max-height: none; }
