@@ -488,3 +488,16 @@ label.check input { width: auto; }
 .c-slide-drive .drive-quadro { max-width: none; }
 .slide .drive-quadro { max-width: none; border-radius: 0; }
 .c-carrossel-trilho > .c-slide-drive { background: transparent; max-height: none; }
+
+.lateral-sino { display: flex; align-items: center; gap: 8px; }
+.sino-contador { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: #C0392B; color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
+.notificacoes { padding: 0; overflow: hidden; }
+.notificacao { display: grid; grid-template-columns: 10px 1fr auto; gap: 12px; align-items: start; padding: 14px 18px; border-top: 1px solid #ECEEE6; text-decoration: none; color: inherit; }
+.notificacao:first-child { border-top: 0; }
+.notificacao:hover { background: #F8F9F4; }
+.notificacao.nova { background: #FFF8E6; }
+.notificacao .bolinha { margin-top: 6px; }
+.notificacao-corpo { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; }
+.notificacao-alvo { color: #16261C; }
+.notificacao-texto { flex-basis: 100%; color: #5A6352; font-size: 13px; }
+.notificacao small { color: #5A6352; white-space: nowrap; }
