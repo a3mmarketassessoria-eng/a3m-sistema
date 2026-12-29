@@ -1,11 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { clientePorToken, mesAtual, painelCliente } from '@/lib/cliente'
-import { ETAPAS_CLIENTE, ETAPA_TEXTO, SOBRE_FASE, dataComDia, dividirTexto, etapaCliente, faseEmFoco, farolInfo, FAROIS, formatoNome, nomeParaCliente } from '@/lib/tipos'
+import { ETAPAS_CLIENTE, ETAPA_TEXTO, PRONTO_PARA_POSTAR, SOBRE_FASE, dataComDia, dividirTexto, etapaCliente, faseEmFoco, farolInfo, FAROIS, formatoNome, nomeParaCliente } from '@/lib/tipos'
 import Markdown from '@/components/Markdown'
 import TarefaCliente from '@/components/cliente/TarefaCliente'
 import CopiarMensagem from '@/components/cliente/CopiarMensagem'
-import BaixarConteudo from '@/components/cliente/BaixarConteudo'
 
 // Dia no fuso de São Paulo (AAAA-MM-DD), para comparar datas de publicação com hoje.
 const diaSP = (iso: string | Date) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
@@ -30,7 +29,7 @@ export default async function LinkCliente({ params, searchParams }: {
   const { fase: pedida } = await searchParams
   const cliente = await clientePorToken(token)
   if (!cliente) notFound()
-  const { demandas, aprovar, prontos, tarefas, mensagens, fases } = await painelCliente(cliente)
+  const { demandas, aprovar, tarefas, mensagens, fases } = await painelCliente(cliente)
   const mes = mesAtual()
   const doMes = demandas.filter((d) => (d.data_publicacao ?? d.entrega ?? '').startsWith(mes.prefixo))
   const contagem = ETAPAS_CLIENTE.map((e) => ({ ...e, n: doMes.filter((d) => etapaCliente(d.status) === e.id).length }))
@@ -140,6 +139,12 @@ export default async function LinkCliente({ params, searchParams }: {
                     <div className="c-cal-info">
                       <strong>{nomeParaCliente(d)}</strong>
                       <span className="c-sub">{formatoNome(d.formato)} · {ETAPA_TEXTO[etapaCliente(d.status)]}</span>
+                      {cliente.downloads_no_link && PRONTO_PARA_POSTAR.includes(d.status) && (d.link_editado || d.legenda) && (
+                        <span className="c-cal-baixar">
+                          {d.link_editado && <a href={d.link_editado} target="_blank" rel="noopener noreferrer">Baixar no Drive</a>}
+                          {d.legenda && <CopiarMensagem texto={d.legenda} rotulo="Copiar legenda" copiado="Legenda copiada" classe="c-link" />}
+                        </span>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -167,33 +172,6 @@ export default async function LinkCliente({ params, searchParams }: {
                   <span className="c-acao">Ver e aprovar</span>
                 </div>
               </Link>
-            ))}
-          </section>
-        )}
-
-        {prontos.length > 0 && (
-          <section className="c-secao" id="pronto-para-postar">
-            <h2>Pronto para postar</h2>
-            <span className="c-sub">O que você já aprovou. Baixe o arquivo, copie a legenda e poste no seu perfil.</span>
-            {prontos.map((d) => (
-              <div key={d.id} className="c-pronto">
-                <Link href={`/c/${token}/d/${d.id}`} className="c-pronto-topo">
-                  <div className="c-capa">
-                    {d.capa ? <img src={d.capa} alt="" /> : null}
-                    {d.formato === 'reels' && (
-                      <span className="c-play" aria-hidden="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19" /></svg>
-                      </span>
-                    )}
-                  </div>
-                  <div className="c-aprovar-info">
-                    <span className="c-rotulo">{formatoNome(d.formato).toUpperCase()}{d.data_publicacao ? ` · POSTAR ${dataComDia(diaSP(d.data_publicacao)).toUpperCase()}` : ''}</span>
-                    <strong>{nomeParaCliente(d)}</strong>
-                    <span className="c-sub">{d.status === 'publicado' ? 'Já publicado' : 'Aprovado por você'}</span>
-                  </div>
-                </Link>
-                <BaixarConteudo d={d} />
-              </div>
             ))}
           </section>
         )}

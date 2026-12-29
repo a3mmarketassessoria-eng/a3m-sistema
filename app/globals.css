@@ -141,8 +141,6 @@ label.check input { width: auto; }
 .c-aprovar-info { display: flex; flex-direction: column; gap: 4px; }
 .c-aprovar-info strong { font-size: 15px; line-height: 1.3; }
 .c-acao { font-size: 13px; font-weight: 700; color: var(--c-destaque); }
-.c-pronto { display: flex; flex-direction: column; gap: 12px; background: #FFFFFF; border-radius: 16px; padding: 12px; }
-.c-pronto-topo { display: flex; gap: 14px; align-items: center; color: inherit; text-decoration: none; }
 .c-baixar { display: flex; flex-wrap: wrap; gap: 8px; }
 .c-baixar-grande { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .c-baixar-grande .c-btn { display: grid; place-items: center; text-decoration: none; }
@@ -187,6 +185,8 @@ label.check input { width: auto; }
 .c-cal-item { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--c-texto) 10%, white); }
 .c-cal-data { flex-shrink: 0; width: 70px; font-size: 12px; font-weight: 700; color: var(--c-destaque); padding-top: 2px; }
 .c-cal-info { display: flex; flex-direction: column; gap: 3px; }
+.c-cal-baixar { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 2px; }
+.c-cal-baixar a, .c-cal-baixar .c-link { color: var(--c-destaque); font-size: 12px; font-weight: 700; text-decoration: underline; padding: 4px 0; }
 .c-cal-info strong { font-size: 14px; line-height: 1.35; font-weight: 600; }
 .c-rodape { text-align: center; font-size: 12px; opacity: 0.75; margin: 6px 8px; }
 .c-btn { min-height: 48px; padding: 0 20px; border-radius: 26px; border: 0; font-size: 14px; font-weight: 700; cursor: pointer; }
