@@ -1,6 +1,6 @@
 import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { completarFases, layoutDe, type Cliente, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
+import { PRONTO_PARA_POSTAR, completarFases, layoutDe, type Cliente, type Comentario, type Demanda, type Midia } from '@/lib/tipos'
 
 // Tudo que o link da cliente lê passa por aqui: primeiro valida o token,
 // depois busca só o que é dela e só o que está marcado como visível.
@@ -45,19 +45,28 @@ export async function painelCliente(cliente: Cliente) {
   ])
   const lista = (demandas ?? []) as Demanda[]
   const aprovar = lista.filter((d) => d.status === 'para_aprovacao')
-  const { data: midias } = aprovar.length
-    ? await db.from('midias').select('*').in('demanda_id', aprovar.map((d) => d.id)).eq('atual', true).order('ordem')
+  // "Pronto para postar" só existe para quem posta o próprio conteúdo (ligado na Gestão do cliente).
+  const prontos = cliente.downloads_no_link
+    ? lista
+        .filter((d) => PRONTO_PARA_POSTAR.includes(d.status))
+        .sort((a, b) => (a.data_publicacao ?? a.entrega ?? '9999').localeCompare(b.data_publicacao ?? b.entrega ?? '9999'))
+    : []
+  const comCapa = [...aprovar, ...prontos]
+  const { data: midias } = comCapa.length
+    ? await db.from('midias').select('*').in('demanda_id', comCapa.map((d) => d.id)).eq('atual', true).order('ordem')
     : { data: [] }
   const capaDe = new Map<string, string | null>()
   // Capa própria da demanda vem primeiro; sem ela, usa a capa tirada do vídeo ou a primeira imagem.
-  for (const d of aprovar) if (d.capa_caminho && layoutDe(d.formato).capaSeparada) capaDe.set(d.id, d.capa_caminho)
+  for (const d of comCapa) if (d.capa_caminho && layoutDe(d.formato).capaSeparada) capaDe.set(d.id, d.capa_caminho)
   for (const m of (midias ?? []) as Midia[]) {
     if (!capaDe.has(m.demanda_id)) capaDe.set(m.demanda_id, m.tipo === 'video' ? m.capa_caminho : m.caminho)
   }
   const urls = await assinar([...capaDe.values()])
+  const comUrl = <T extends Demanda>(d: T) => ({ ...d, capa: urls.get(capaDe.get(d.id) ?? '') ?? null })
   return {
     demandas: lista,
-    aprovar: aprovar.map((d) => ({ ...d, capa: urls.get(capaDe.get(d.id) ?? '') ?? null })),
+    aprovar: aprovar.map(comUrl),
+    prontos: prontos.map(comUrl),
     tarefas: (tarefas ?? []) as (Record<string, unknown> & { id: string; titulo: string; detalhe: string; prazo: string | null; feita: boolean; origem: string; comentarios_tarefa: { id: string; autor: string; autor_nome: string; texto: string; criado_em: string }[] })[],
     mensagens: (mensagens ?? []) as { id: string; contexto: string; texto: string }[],
     fases: completarFases(fases),

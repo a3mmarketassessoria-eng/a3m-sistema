@@ -75,6 +75,13 @@ export async function alternarLink(form: FormData) {
   atualizar(t(form, 'cliente_id'))
 }
 
+// "Pronto para postar" no link: para clientes que postam o próprio conteúdo.
+export async function alternarDownloads(form: FormData) {
+  const db = await equipe()
+  await ok(db.from('clientes').update({ downloads_no_link: t(form, 'ativo') === 'true' }).eq('id', t(form, 'cliente_id')))
+  atualizar(t(form, 'cliente_id'))
+}
+
 // Gera um link novo: o antigo para de funcionar na hora.
 export async function novoLink(form: FormData) {
   const db = await equipe()

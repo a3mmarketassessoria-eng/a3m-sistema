@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { clientePorToken, demandaDaCliente } from '@/lib/cliente'
-import { ETAPA_TEXTO, dataComDia, etapaCliente, formatoNome, idArquivoDrive, layoutDe, nomeParaCliente, quando } from '@/lib/tipos'
+import BaixarConteudo from '@/components/cliente/BaixarConteudo'
+import { ETAPA_TEXTO, PRONTO_PARA_POSTAR, dataComDia, etapaCliente, formatoNome, idArquivoDrive, layoutDe, nomeParaCliente, quando } from '@/lib/tipos'
 import MidiaCliente from '@/components/cliente/MidiaCliente'
 import Aprovacao from '@/components/cliente/Aprovacao'
 import VideoDrive from '@/components/VideoDrive'
@@ -83,6 +84,13 @@ export default async function AprovarConteudo({ params }: { params: Promise<{ to
           <img src={capa} alt="Capa do conteúdo" className="c-capa-grande" />
         ) : (
           <div className="c-sem-midia">O material ainda está em produção.</div>
+        )}
+
+        {cliente.downloads_no_link && PRONTO_PARA_POSTAR.includes(d.status) && (
+          <section className="c-bloco">
+            <span className="c-rotulo">PRONTO PARA POSTAR</span>
+            <BaixarConteudo d={d} grande />
+          </section>
         )}
 
         {d.legenda && (

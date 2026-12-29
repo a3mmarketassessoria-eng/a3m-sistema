@@ -5,6 +5,7 @@ import { ETAPAS_CLIENTE, ETAPA_TEXTO, SOBRE_FASE, dataComDia, dividirTexto, etap
 import Markdown from '@/components/Markdown'
 import TarefaCliente from '@/components/cliente/TarefaCliente'
 import CopiarMensagem from '@/components/cliente/CopiarMensagem'
+import BaixarConteudo from '@/components/cliente/BaixarConteudo'
 
 // Dia no fuso de São Paulo (AAAA-MM-DD), para comparar datas de publicação com hoje.
 const diaSP = (iso: string | Date) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
@@ -29,7 +30,7 @@ export default async function LinkCliente({ params, searchParams }: {
   const { fase: pedida } = await searchParams
   const cliente = await clientePorToken(token)
   if (!cliente) notFound()
-  const { demandas, aprovar, tarefas, mensagens, fases } = await painelCliente(cliente)
+  const { demandas, aprovar, prontos, tarefas, mensagens, fases } = await painelCliente(cliente)
   const mes = mesAtual()
   const doMes = demandas.filter((d) => (d.data_publicacao ?? d.entrega ?? '').startsWith(mes.prefixo))
   const contagem = ETAPAS_CLIENTE.map((e) => ({ ...e, n: doMes.filter((d) => etapaCliente(d.status) === e.id).length }))
@@ -166,6 +167,33 @@ export default async function LinkCliente({ params, searchParams }: {
                   <span className="c-acao">Ver e aprovar</span>
                 </div>
               </Link>
+            ))}
+          </section>
+        )}
+
+        {prontos.length > 0 && (
+          <section className="c-secao" id="pronto-para-postar">
+            <h2>Pronto para postar</h2>
+            <span className="c-sub">O que você já aprovou. Baixe o arquivo, copie a legenda e poste no seu perfil.</span>
+            {prontos.map((d) => (
+              <div key={d.id} className="c-pronto">
+                <Link href={`/c/${token}/d/${d.id}`} className="c-pronto-topo">
+                  <div className="c-capa">
+                    {d.capa ? <img src={d.capa} alt="" /> : null}
+                    {d.formato === 'reels' && (
+                      <span className="c-play" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19" /></svg>
+                      </span>
+                    )}
+                  </div>
+                  <div className="c-aprovar-info">
+                    <span className="c-rotulo">{formatoNome(d.formato).toUpperCase()}{d.data_publicacao ? ` · POSTAR ${dataComDia(diaSP(d.data_publicacao)).toUpperCase()}` : ''}</span>
+                    <strong>{nomeParaCliente(d)}</strong>
+                    <span className="c-sub">{d.status === 'publicado' ? 'Já publicado' : 'Aprovado por você'}</span>
+                  </div>
+                </Link>
+                <BaixarConteudo d={d} />
+              </div>
             ))}
           </section>
         )}

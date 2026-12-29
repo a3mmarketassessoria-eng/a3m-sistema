@@ -24,6 +24,7 @@ export type Cliente = {
   cor_destaque: string
   fase_trilha: string
   ativo: boolean
+  downloads_no_link?: boolean
 }
 
 export type Perfil = { id: string; nome: string; papel: 'admin' | 'equipe' }
@@ -271,4 +272,8 @@ export function idArquivoDrive(url: string | null | undefined): string | null {
   return m ? m[1]! : null
 }
 export const playerDrive = (id: string) => `https://drive.google.com/file/d/${id}/preview`
+export const baixarDrive = (id: string) => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`
+
+// Aprovado pela cliente, agendado ou já publicado: pode ir para "Pronto para postar".
+export const PRONTO_PARA_POSTAR: Status[] = ['aprovado_cliente', 'aprovado', 'publicado']
 export const LIMITE_ENVIO_MB = 50
