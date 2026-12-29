@@ -52,11 +52,11 @@ export default async function GestaoCliente({ params, searchParams }: {
               <strong>{it.titulo}</strong>
               <span>{[it.prazo ? dataComDia(it.prazo) : '', it.responsavel_externo, it.nota].filter(Boolean).join(' · ')}</span>
             </div>
-            <form action={moverItemFase} className="fase-item">
+            <form key={`f-${it.id}-${it.fase ?? ""}`} action={moverItemFase} className="fase-item">
               <input {...oculto} /><input type="hidden" name="id" value={it.id} />
               <SelectEnvia name="fase" defaultValue={it.fase ?? ''} opcoes={OPCOES_FASE} rotulo={`Fase de ${it.titulo}`} />
             </form>
-            <form action={mudarStatusGestao} className="status-gestao" style={{ background: st.fundo, color: st.texto }}>
+            <form key={`s-${it.id}-${it.status}`} action={mudarStatusGestao} className="status-gestao" style={{ background: st.fundo, color: st.texto }}>
               <input {...oculto} /><input type="hidden" name="id" value={it.id} />
               <SelectEnvia name="status" defaultValue={it.status} opcoes={STATUS_GESTAO} rotulo={`Status de ${it.titulo}`} />
             </form>
@@ -105,7 +105,7 @@ export default async function GestaoCliente({ params, searchParams }: {
             </div>
             <form action={definirFarolFase} className="status-fase" style={{ borderColor: farolInfo(aberta.farol).cor }}>
               <input {...oculto} /><input type="hidden" name="fase" value={aberta.fase} />
-              <SelectEnvia key={aberta.fase} name="farol" defaultValue={aberta.farol} opcoes={FAROIS} rotulo={`Farol da fase ${aberta.fase}`} />
+              <SelectEnvia key={`${aberta.fase}-${aberta.farol}`} name="farol" defaultValue={aberta.farol} opcoes={FAROIS} rotulo={`Farol da fase ${aberta.fase}`} />
             </form>
           </div>
 

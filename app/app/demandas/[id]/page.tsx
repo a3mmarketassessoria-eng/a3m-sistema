@@ -80,7 +80,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             )}
             <details className="editar-links">
               <summary>Editar links</summary>
-              <form action={salvarDemanda} className="form-links">
+              <form key={d.atualizado_em} action={salvarDemanda} className="form-links">
                 <input type="hidden" name="id" value={d.id} />
                 <label>Material cru (Drive)<input type="url" name="link_cru" defaultValue={d.link_cru} placeholder="https://drive.google.com/..." /></label>
                 <label>Material editado (Drive)<input type="url" name="link_editado" defaultValue={d.link_editado} placeholder="https://drive.google.com/..." /></label>
@@ -122,7 +122,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
                     <div className="material-vazio">{lay.vazio}</div>
                   )}
                   {d.link_editado && <PuxarDoDrive id={d.id} temMaterial={!!driveId} video />}
-                  <form action={salvarDemanda} className="form-video-drive">
+                  <form key={d.atualizado_em} action={salvarDemanda} className="form-video-drive">
                     <input type="hidden" name="id" value={d.id} />
                     <label>Link do vídeo no Drive <small>preenchido sozinho quando a demanda vai para aprovação, junto com a capa, a partir da pasta de Material editado · o arquivo precisa estar como &quot;Qualquer pessoa com o link&quot;</small>
                       <input type="url" name="video_drive" defaultValue={d.video_drive ?? ''} placeholder="https://drive.google.com/file/d/..." />
@@ -183,7 +183,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             {d.brief ? <p className="brief-leitura"><TextoComLinks texto={d.brief} /></p> : <p className="vazio-texto">Sem brief ainda.</p>}
             <details className="editar-brief">
               <summary>{d.brief ? 'Editar brief' : 'Escrever brief'}</summary>
-              <form action={salvarDemanda} className="form-brief">
+              <form key={d.atualizado_em} action={salvarDemanda} className="form-brief">
                 <input type="hidden" name="id" value={d.id} />
                 <textarea name="brief" rows={18} defaultValue={d.brief} aria-label="Brief" />
                 <BotaoSalvar />
@@ -191,7 +191,7 @@ export default async function DemandaAberta({ params }: { params: Promise<{ id: 
             </details>
           </section>
 
-          <form action={salvarDemanda} className="form-card">
+          <form key={d.atualizado_em} action={salvarDemanda} className="form-card">
             <input type="hidden" name="_gerais" value="1" />
             <input type="hidden" name="id" value={d.id} />
             <label className="largo">Título<input name="titulo" defaultValue={d.titulo} required /></label>
