@@ -9,7 +9,7 @@ import CabecalhoCliente from '@/components/CabecalhoCliente'
 import SelectEnvia from '@/components/SelectEnvia'
 import BotaoSalvar from '@/components/BotaoSalvar'
 import {
-  alternarLink, alternarMensagem, alterarTarefa, apagarItemGestao, apagarMensagem, apagarTarefa,
+  alternarDownloads, alternarLink, alternarMensagem, alterarTarefa, apagarItemGestao, apagarMensagem, apagarTarefa,
   criarItemGestao, criarMensagem, criarTarefa, definirFarolFase, moverItemFase, mudarStatusGestao, novoLink,
   salvarLeituraFase, salvarObjetivoFase,
 } from '../../../gestao-actions'
@@ -244,6 +244,18 @@ export default async function GestaoCliente({ params, searchParams }: {
               <button className="btn btn-escuro">Confirmar</button>
             </form>
           </details>
+        </div>
+        <h3>Pronto para postar</h3>
+        <p className="nota">
+          {cliente.downloads_no_link
+            ? 'Ligado. O link mostra o que a cliente aprovou, com o vídeo e a pasta do Drive para baixar e a legenda para copiar. O vídeo e a pasta precisam estar compartilhados como "qualquer pessoa com o link".'
+            : 'Desligado. Ligue para clientes que postam o próprio conteúdo: o link passa a mostrar o que ela aprovou, com os arquivos para baixar e a legenda para copiar.'}
+        </p>
+        <div className="acoes">
+          <form action={alternarDownloads}>
+            <input {...oculto} /><input type="hidden" name="ativo" value={String(!cliente.downloads_no_link)} />
+            <BotaoSalvar texto={cliente.downloads_no_link ? 'Desligar' : 'Ligar'} />
+          </form>
         </div>
       </section>
     </div>

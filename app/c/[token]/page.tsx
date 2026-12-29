@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { clientePorToken, mesAtual, painelCliente } from '@/lib/cliente'
-import { ETAPAS_CLIENTE, ETAPA_TEXTO, SOBRE_FASE, dataComDia, dividirTexto, etapaCliente, faseEmFoco, farolInfo, FAROIS, formatoNome, nomeParaCliente } from '@/lib/tipos'
+import { ETAPAS_CLIENTE, ETAPA_TEXTO, PRONTO_PARA_POSTAR, SOBRE_FASE, dataComDia, dividirTexto, etapaCliente, faseEmFoco, farolInfo, FAROIS, formatoNome, nomeParaCliente } from '@/lib/tipos'
 import Markdown from '@/components/Markdown'
 import TarefaCliente from '@/components/cliente/TarefaCliente'
 import CopiarMensagem from '@/components/cliente/CopiarMensagem'
@@ -139,6 +139,12 @@ export default async function LinkCliente({ params, searchParams }: {
                     <div className="c-cal-info">
                       <strong>{nomeParaCliente(d)}</strong>
                       <span className="c-sub">{formatoNome(d.formato)} · {ETAPA_TEXTO[etapaCliente(d.status)]}</span>
+                      {cliente.downloads_no_link && PRONTO_PARA_POSTAR.includes(d.status) && (d.link_editado || d.legenda) && (
+                        <span className="c-cal-baixar">
+                          {d.link_editado && <a href={d.link_editado} target="_blank" rel="noopener noreferrer">Baixar no Drive</a>}
+                          {d.legenda && <CopiarMensagem texto={d.legenda} rotulo="Copiar legenda" copiado="Legenda copiada" classe="c-link" />}
+                        </span>
+                      )}
                     </div>
                   </div>
                 ))}
